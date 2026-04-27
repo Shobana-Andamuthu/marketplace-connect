@@ -4,7 +4,7 @@ import { ProductService, CategoryService } from "@/services/api";
 import { locations, type Category, type Product } from "@/data/mockData";
 import { ProductCard } from "@/components/ProductCard";
 import { LeadModal } from "@/components/LeadModal";
-import { Loader } from "@/components/Loader";
+import { ProductGridSkeleton } from "@/components/ProductCardSkeleton";
 import { EmptyState } from "@/components/EmptyState";
 import { ErrorState } from "@/components/ErrorState";
 import { Input } from "@/components/ui/input";
@@ -123,7 +123,7 @@ const ProductsList = () => {
         )}
 
         <div>
-          {loading ? <Loader />
+          {loading ? <ProductGridSkeleton count={12} />
             : error ? <ErrorState message={error} onRetry={load} />
             : filtered.length === 0 ? (
               <EmptyState
@@ -132,7 +132,7 @@ const ProductsList = () => {
                 action={<Button variant="outline" onClick={clearFilters}>Reset filters</Button>}
               />
             ) : (
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
                 {filtered.map((p) => (
                   <ProductCard key={p.id} product={p} onContact={setLeadProduct} />
                 ))}

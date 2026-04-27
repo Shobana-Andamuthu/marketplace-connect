@@ -123,7 +123,7 @@ const ProductsList = () => {
         )}
 
         <div>
-          {loading ? <Loader />
+          {loading ? <ProductGridSkeleton count={12} />
             : error ? <ErrorState message={error} onRetry={load} />
             : filtered.length === 0 ? (
               <EmptyState
@@ -132,7 +132,7 @@ const ProductsList = () => {
                 action={<Button variant="outline" onClick={clearFilters}>Reset filters</Button>}
               />
             ) : (
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
                 {filtered.map((p) => (
                   <ProductCard key={p.id} product={p} onContact={setLeadProduct} />
                 ))}

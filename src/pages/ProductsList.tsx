@@ -4,7 +4,7 @@ import { ProductService, CategoryService } from "@/services/api";
 import { locations, type Category, type Product } from "@/data/mockData";
 import { ProductCard } from "@/components/ProductCard";
 import { LeadModal } from "@/components/LeadModal";
-import { Loader } from "@/components/Loader";
+import { ProductGridSkeleton } from "@/components/ProductCardSkeleton";
 import { EmptyState } from "@/components/EmptyState";
 import { ErrorState } from "@/components/ErrorState";
 import { Input } from "@/components/ui/input";

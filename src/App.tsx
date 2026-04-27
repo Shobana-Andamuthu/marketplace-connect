@@ -3,24 +3,87 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import Index from "./pages/Index.tsx";
-import NotFound from "./pages/NotFound.tsx";
+import { AuthProvider } from "@/context/AuthContext";
+import { NotificationProvider } from "@/context/NotificationContext";
+
+import { PublicLayout } from "@/components/layout/PublicLayout";
+import { DashboardLayout } from "@/components/layout/DashboardLayout";
+
+import Home from "./pages/Home";
+import ProductsList from "./pages/ProductsList";
+import ProductDetail from "./pages/ProductDetail";
+import SellerProfile from "./pages/SellerProfile";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import Chat from "./pages/Chat";
+import NotFound from "./pages/NotFound";
+
+import SellerOverview from "./pages/dashboards/SellerOverview";
+import SellerProducts from "./pages/dashboards/SellerProducts";
+import SellerLeads from "./pages/dashboards/SellerLeads";
+import BuyerOverview from "./pages/dashboards/BuyerOverview";
+import BuyerInterested from "./pages/dashboards/BuyerInterested";
+import BuyerInquiries from "./pages/dashboards/BuyerInquiries";
+import AdminOverview from "./pages/dashboards/AdminOverview";
+import AdminUsers from "./pages/dashboards/AdminUsers";
+import AdminProducts from "./pages/dashboards/AdminProducts";
+import AdminLeads from "./pages/dashboards/AdminLeads";
 
 const queryClient = new QueryClient();
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Index />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </BrowserRouter>
-    </TooltipProvider>
+    <AuthProvider>
+      <NotificationProvider>
+        <TooltipProvider>
+          <Toaster />
+          <Sonner />
+          <BrowserRouter>
+            <Routes>
+              {/* Public site */}
+              <Route element={<PublicLayout />}>
+                <Route path="/" element={<Home />} />
+                <Route path="/products" element={<ProductsList />} />
+                <Route path="/products/:id" element={<ProductDetail />} />
+                <Route path="/sellers/:id" element={<SellerProfile />} />
+                <Route path="/sell" element={<Register />} />
+                <Route path="/chat" element={<Chat />} />
+              </Route>
+
+              {/* Auth */}
+              <Route path="/login" element={<Login />} />
+              <Route path="/register" element={<Register />} />
+
+              {/* Seller dashboard */}
+              <Route element={<DashboardLayout role="seller" />}>
+                <Route path="/seller" element={<SellerOverview />} />
+                <Route path="/seller/products" element={<SellerProducts />} />
+                <Route path="/seller/leads" element={<SellerLeads />} />
+                <Route path="/seller/messages" element={<Chat />} />
+              </Route>
+
+              {/* Buyer dashboard */}
+              <Route element={<DashboardLayout role="buyer" />}>
+                <Route path="/buyer" element={<BuyerOverview />} />
+                <Route path="/buyer/interested" element={<BuyerInterested />} />
+                <Route path="/buyer/inquiries" element={<BuyerInquiries />} />
+                <Route path="/buyer/messages" element={<Chat />} />
+              </Route>
+
+              {/* Admin dashboard */}
+              <Route element={<DashboardLayout role="admin" />}>
+                <Route path="/admin" element={<AdminOverview />} />
+                <Route path="/admin/users" element={<AdminUsers />} />
+                <Route path="/admin/products" element={<AdminProducts />} />
+                <Route path="/admin/leads" element={<AdminLeads />} />
+              </Route>
+
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </BrowserRouter>
+        </TooltipProvider>
+      </NotificationProvider>
+    </AuthProvider>
   </QueryClientProvider>
 );
 

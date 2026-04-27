@@ -57,7 +57,7 @@ const SellerProfile = () => {
 
         <h2 className="text-xl font-semibold mb-4">Products ({products.length})</h2>
         {products.length === 0 ? <EmptyState title="No products listed yet" /> : (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
             {products.map((p) => <ProductCard key={p.id} product={p} onContact={setLeadProduct} />)}
           </div>
         )}

@@ -20,7 +20,7 @@ export const Navbar = () => {
   const [suggest, setSuggest] = useState<Product[]>([]);
   const [open, setOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
-  const wrapRef = useRef<HTMLDivElement>(null);
+  const wrapRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
     if (!q) { setSuggest([]); return; }

@@ -153,7 +153,7 @@ export const products: Product[] = [
     id: "p4",
     name: "Hydraulic Power Press 100 Ton",
     description: "Heavy-duty H-frame hydraulic press with PLC control, ideal for sheet metal forming and stamping.",
-    image: img("photo-1565停-1560179707-f14e90ef3623".replace("停-", "")),
+    image: img("photo-1565043666747-69f6646db940"),
     price: 1450000,
     unit: "piece",
     moq: 1,

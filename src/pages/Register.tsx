@@ -27,8 +27,8 @@ const Register = () => {
     <div className="min-h-[80vh] grid place-items-center px-4 py-10 bg-gradient-subtle">
       <div className="w-full max-w-md bg-card border border-border rounded-xl shadow-lg p-7">
         <Link to="/" className="flex items-center gap-2 mb-6">
-          <div className="w-9 h-9 rounded-md gradient-accent grid place-items-center text-accent-foreground font-bold">B</div>
-          <span className="font-bold text-lg">BharatTrade</span>
+          <div className="w-9 h-9 rounded-md bg-primary grid place-items-center text-primary-foreground font-extrabold">G</div>
+          <span className="font-extrabold text-lg">Go<span className="text-accent">Mart</span></span>
         </Link>
         <h1 className="text-2xl font-bold mb-1">Create your account</h1>
         <p className="text-sm text-muted-foreground mb-5">Free for buyers and sellers</p>

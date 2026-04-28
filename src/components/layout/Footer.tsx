@@ -5,11 +5,11 @@ export const Footer = () => (
     <div className="container-page py-12 grid gap-8 md:grid-cols-4">
       <div>
         <div className="flex items-center gap-2 mb-4">
-          <div className="w-9 h-9 rounded-md gradient-accent grid place-items-center text-accent-foreground font-bold">B</div>
-          <span className="font-bold text-lg">BharatTrade</span>
+          <div className="w-9 h-9 rounded-md bg-accent grid place-items-center text-accent-foreground font-extrabold">G</div>
+          <span className="font-extrabold text-lg">Go<span className="text-accent">Mart</span></span>
         </div>
         <p className="text-sm text-sidebar-foreground/70">
-          India's leading B2B marketplace connecting verified buyers and sellers across 100+ industries.
+          India's trusted B2B marketplace — connecting verified buyers and sellers across 100+ industries.
         </p>
       </div>
       <div>
@@ -39,8 +39,8 @@ export const Footer = () => (
     </div>
     <div className="border-t border-sidebar-border">
       <div className="container-page py-5 text-xs text-sidebar-foreground/60 flex flex-wrap justify-between gap-2">
-        <span>© {new Date().getFullYear()} BharatTrade. All rights reserved.</span>
-        <span>Made with care for Indian SMEs.</span>
+        <span>© {new Date().getFullYear()} GoMart. All rights reserved.</span>
+        <span>Made in India, for Indian businesses.</span>
       </div>
     </div>
   </footer>

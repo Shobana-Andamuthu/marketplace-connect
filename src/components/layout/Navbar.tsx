@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "react-router-dom";
-import { Bell, Search, ShoppingBag, User as UserIcon, Menu, MessageSquare, LogOut } from "lucide-react";
+import { Bell, Search, ShoppingBag, User as UserIcon, Menu, MessageSquare, LogOut, MapPin, Store, ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -47,21 +47,27 @@ export const Navbar = () => {
     user?.role === "admin" ? "/admin" : user?.role === "seller" ? "/seller" : "/buyer";
 
   return (
-    <header className="sticky top-0 z-40 bg-background/95 backdrop-blur border-b border-border">
-      <div className="container-page flex items-center gap-4 h-16">
+    <header className="sticky top-0 z-40 bg-background/95 backdrop-blur border-b border-border shadow-sm">
+      <div className="container-page flex items-center gap-3 h-16">
         <Link to="/" className="flex items-center gap-2 shrink-0">
-          <div className="w-9 h-9 rounded-md gradient-accent grid place-items-center text-accent-foreground font-bold">B</div>
-          <span className="font-bold text-lg hidden sm:block">BharatTrade</span>
+          <div className="w-9 h-9 rounded-md bg-primary grid place-items-center text-primary-foreground font-extrabold text-lg">G</div>
+          <span className="font-extrabold text-xl hidden sm:block text-primary">Go<span className="text-accent">Mart</span></span>
         </Link>
 
-        <form onSubmit={submit} className="relative flex-1 max-w-2xl" ref={wrapRef}>
+        <button className="hidden lg:flex items-center gap-1 text-xs text-foreground/80 hover:text-primary border border-border rounded-md px-2 h-9 shrink-0">
+          <MapPin className="h-3.5 w-3.5 text-primary" />
+          <span className="font-medium">All India</span>
+          <ChevronDown className="h-3 w-3" />
+        </button>
+
+        <form onSubmit={submit} className="relative flex-1 max-w-3xl" ref={wrapRef}>
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             value={q}
             onChange={(e) => { setQ(e.target.value); setOpen(true); }}
             onFocus={() => setOpen(true)}
-            placeholder="Search 50,000+ products, sellers, services..."
-            className="pl-10 h-11 bg-muted/40 border-border focus-visible:ring-accent"
+            placeholder="Search products, suppliers, services..."
+            className="pl-10 h-11 bg-muted/40 border-border focus-visible:ring-primary"
           />
           {open && suggest.length > 0 && (
             <div className="absolute top-full left-0 right-0 mt-1 bg-popover border border-border rounded-md shadow-lg overflow-hidden animate-fade-in z-50">
@@ -85,7 +91,9 @@ export const Navbar = () => {
 
         <nav className="hidden md:flex items-center gap-1">
           <Button variant="ghost" size="sm" asChild><Link to="/products">Products</Link></Button>
-          <Button variant="ghost" size="sm" asChild><Link to="/sell">Sell</Link></Button>
+          <Button size="sm" asChild className="bg-accent text-accent-foreground hover:bg-accent/90 font-semibold gap-1">
+            <Link to="/sell"><Store className="h-4 w-4" />Sell on GoMart</Link>
+          </Button>
         </nav>
 
         <div className="flex items-center gap-1">

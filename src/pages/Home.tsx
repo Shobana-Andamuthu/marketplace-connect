@@ -47,13 +47,13 @@ const Home = () => {
         <div className="container-page py-10 md:py-14 grid lg:grid-cols-[1.1fr_1fr] gap-8 items-center">
           <div className="animate-fade-in">
             <span className="inline-flex items-center gap-1 bg-accent/20 text-accent border border-accent/30 px-2.5 py-1 rounded-full text-xs font-semibold mb-3">
-              <Sparkles className="h-3 w-3" /> India's #1 B2B Marketplace
+              <Sparkles className="h-3 w-3" /> India's Trusted B2B Marketplace
             </span>
             <h1 className="text-3xl md:text-5xl font-bold leading-[1.1] mb-3">
-              Source from <span className="text-gradient-accent">verified suppliers</span> across India
+              Source smarter on <span className="text-gradient-accent">GoMart</span> — India's B2B hub
             </h1>
             <p className="text-base md:text-lg text-primary-foreground/80 mb-5 max-w-xl">
-              Connect with 50,000+ manufacturers, wholesalers and exporters in one place.
+              Connect with 50,000+ verified manufacturers, wholesalers and exporters across India.
             </p>
 
             <form onSubmit={submitSearch} className="bg-card text-foreground rounded-lg p-1.5 flex shadow-lg max-w-2xl">
@@ -128,7 +128,7 @@ const Home = () => {
           </div>
           <Link to="/products" className="text-sm text-primary hover:underline">View all →</Link>
         </div>
-        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3">
+        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-12 gap-2">
           {cats.map((c) => (
             <Link
               key={c.id}
@@ -182,7 +182,7 @@ const Home = () => {
       <section className="container-page py-2">
         <Link to="/sell" className="block relative overflow-hidden rounded-xl group">
           <div className="aspect-[4/1] gradient-hero relative">
-            <img src={bannerIndustrial} alt="Sell on BharatTrade" loading="lazy" className="w-full h-full object-cover opacity-30" />
+            <img src={bannerIndustrial} alt="Sell on GoMart" loading="lazy" className="w-full h-full object-cover opacity-30" />
             <div className="absolute inset-0 flex items-center justify-between px-6 md:px-12 text-primary-foreground">
               <div>
                 <div className="text-lg md:text-3xl font-bold">Sell to 2 Lakh+ Verified Buyers</div>
@@ -212,8 +212,8 @@ const Home = () => {
             <p className="text-xs md:text-sm text-muted-foreground mt-0.5">Verified manufacturers with proven track record</p>
           </div>
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-          {sellers.slice(0, 8).map((s) => <SellerCard key={s.id} seller={s} />)}
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3">
+          {sellers.slice(0, 12).map((s) => <SellerCard key={s.id} seller={s} />)}
         </div>
       </section>
 
@@ -243,8 +243,8 @@ const Home = () => {
           <Link to="/products" className="text-sm text-primary hover:underline">View all →</Link>
         </div>
         {loading ? <ProductGridSkeleton count={12} /> : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
-            {products.slice(0, 18).map((p) => (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-2.5">
+            {products.slice(0, 24).map((p) => (
               <ProductCard key={p.id} product={p} onContact={setLeadProduct} />
             ))}
           </div>
@@ -254,7 +254,7 @@ const Home = () => {
       {/* CTA */}
       <section className="container-page pb-12">
         <div className="rounded-xl gradient-hero text-primary-foreground p-8 md:p-12 text-center">
-          <h2 className="text-2xl md:text-3xl font-bold mb-2">Grow your business with BharatTrade</h2>
+          <h2 className="text-2xl md:text-3xl font-bold mb-2">Grow your business with GoMart</h2>
           <p className="text-primary-foreground/80 max-w-xl mx-auto mb-5 text-sm md:text-base">
             Join thousands of manufacturers reaching qualified buyers every day.
           </p>

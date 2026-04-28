@@ -10,7 +10,7 @@ import { ErrorState } from "@/components/ErrorState";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
-import { Checkbox } from "@/components/ui/checkbox";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Button } from "@/components/ui/button";
 import { SlidersHorizontal, X } from "lucide-react";
 
@@ -25,8 +25,8 @@ const ProductsList = () => {
   const [error, setError] = useState<string | null>(null);
   const [leadProduct, setLeadProduct] = useState<Product | null>(null);
 
-  const [selectedCats, setSelectedCats] = useState<string[]>(initialCat ? [initialCat] : []);
-  const [selectedLocs, setSelectedLocs] = useState<string[]>([]);
+  const [selectedCat, setSelectedCat] = useState<string>(initialCat);
+  const [selectedLoc, setSelectedLoc] = useState<string>("");
   const [priceRange, setPriceRange] = useState<[number, number]>([0, 1500000]);
   const [filterOpen, setFilterOpen] = useState(false);
 
@@ -42,17 +42,14 @@ const ProductsList = () => {
   const filtered = useMemo(() => {
     return all.filter((p) => {
       if (q && !p.name.toLowerCase().includes(q.toLowerCase()) && !p.tags.some((t) => t.toLowerCase().includes(q.toLowerCase()))) return false;
-      if (selectedCats.length && !selectedCats.includes(p.categoryId)) return false;
-      if (selectedLocs.length && !selectedLocs.includes(p.location)) return false;
+      if (selectedCat && p.categoryId !== selectedCat) return false;
+      if (selectedLoc && p.location !== selectedLoc) return false;
       if (p.price < priceRange[0] || p.price > priceRange[1]) return false;
       return true;
     });
-  }, [all, q, selectedCats, selectedLocs, priceRange]);
+  }, [all, q, selectedCat, selectedLoc, priceRange]);
 
-  const toggle = (arr: string[], v: string, set: (a: string[]) => void) =>
-    set(arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
-
-  const clearFilters = () => { setSelectedCats([]); setSelectedLocs([]); setPriceRange([0, 1500000]); setParams({}); };
+  const clearFilters = () => { setSelectedCat(""); setSelectedLoc(""); setPriceRange([0, 1500000]); setParams({}); };
 
   const Filters = (
     <aside className="bg-card border border-border rounded-lg p-5 space-y-6 h-fit sticky top-20">
@@ -61,16 +58,19 @@ const ProductsList = () => {
         <Button variant="ghost" size="sm" onClick={clearFilters} className="text-xs">Clear all</Button>
       </div>
       <div>
-        <Label className="text-sm font-semibold mb-3 block">Categories</Label>
-        <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+        <Label className="text-sm font-semibold mb-3 block">Category</Label>
+        <RadioGroup value={selectedCat} onValueChange={setSelectedCat} className="space-y-2 max-h-56 overflow-y-auto pr-1">
           {cats.map((c) => (
             <label key={c.id} className="flex items-center gap-2 text-sm cursor-pointer hover:text-primary">
-              <Checkbox checked={selectedCats.includes(c.id)} onCheckedChange={() => toggle(selectedCats, c.id, setSelectedCats)} />
+              <RadioGroupItem value={c.id} id={`cat-${c.id}`} />
               <span>{c.name}</span>
               <span className="ml-auto text-xs text-muted-foreground">{c.count}</span>
             </label>
           ))}
-        </div>
+        </RadioGroup>
+        {selectedCat && (
+          <button onClick={() => setSelectedCat("")} className="text-xs text-primary hover:underline mt-2">Clear category</button>
+        )}
       </div>
       <div>
         <Label className="text-sm font-semibold mb-3 block">
@@ -80,14 +80,17 @@ const ProductsList = () => {
       </div>
       <div>
         <Label className="text-sm font-semibold mb-3 block">Location</Label>
-        <div className="space-y-2">
+        <RadioGroup value={selectedLoc} onValueChange={setSelectedLoc} className="space-y-2">
           {locations.map((l) => (
             <label key={l} className="flex items-center gap-2 text-sm cursor-pointer hover:text-primary">
-              <Checkbox checked={selectedLocs.includes(l)} onCheckedChange={() => toggle(selectedLocs, l, setSelectedLocs)} />
+              <RadioGroupItem value={l} id={`loc-${l}`} />
               <span>{l}</span>
             </label>
           ))}
-        </div>
+        </RadioGroup>
+        {selectedLoc && (
+          <button onClick={() => setSelectedLoc("")} className="text-xs text-primary hover:underline mt-2">Clear location</button>
+        )}
       </div>
     </aside>
   );

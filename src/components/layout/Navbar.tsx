@@ -3,6 +3,7 @@ import { Bell, Search, ShoppingBag, User as UserIcon, Menu, MessageSquare, LogOu
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ImageWithFallback } from "@/components/ImageWithFallback";
 import { useAuth } from "@/context/AuthContext";
 import { useNotifications } from "@/context/NotificationContext";
 import { ProductService } from "@/services/api";

@@ -171,7 +171,7 @@ const Home = () => {
               className="group bg-card border border-border rounded-lg overflow-hidden hover:border-accent hover:shadow-md transition-all"
             >
               <div className="aspect-square overflow-hidden bg-muted">
-                <img src={c.image} alt={c.name} loading="lazy" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+                <ImageWithFallback src={c.image} alt={c.name} seed={`cat-${c.id}`} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
               </div>
               <div className="p-2 text-center">
                 <div className="font-semibold text-xs truncate group-hover:text-primary">{c.name}</div>

@@ -34,16 +34,6 @@ const Register = () => {
         <p className="text-sm text-muted-foreground mb-5">Free for buyers and sellers</p>
 
         <form onSubmit={submit} className="space-y-4">
-          <div className="grid gap-2"><Label>I want to</Label>
-            <RadioGroup value={form.role} onValueChange={(v) => setForm({ ...form, role: v as any })} className="grid grid-cols-2 gap-2">
-              <Label className="flex items-center gap-2 border border-border rounded-md p-3 cursor-pointer hover:border-accent has-[:checked]:border-accent has-[:checked]:bg-accent-soft">
-                <RadioGroupItem value="buyer" /> Buy products
-              </Label>
-              <Label className="flex items-center gap-2 border border-border rounded-md p-3 cursor-pointer hover:border-accent has-[:checked]:border-accent has-[:checked]:bg-accent-soft">
-                <RadioGroupItem value="seller" /> Sell products
-              </Label>
-            </RadioGroup>
-          </div>
           <div className="grid gap-2"><Label>Full name</Label>
             <Input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
           </div>

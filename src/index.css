@@ -18,21 +18,21 @@
     --popover: 0 0% 100%;
     --popover-foreground: 226 35% 14%;
 
-    /* Brand: GoMart blue */
-    --primary: 214 90% 32%;
+    /* Brand: Deep Slate for solid contrasts */
+    --primary: 222 15% 15%;
     --primary-foreground: 0 0% 100%;
-    --primary-glow: 210 95% 50%;
+    --primary-glow: 24 100% 65%;
 
-    /* Accent: vivid blue CTA */
-    --accent: 28 95% 54%;
+    /* Accent: Vibrant Orange for CTA */
+    --accent: 24 100% 55%;
     --accent-foreground: 0 0% 100%;
-    --accent-soft: 210 100% 96%;
+    --accent-soft: 24 100% 95%;
 
-    --secondary: 214 30% 96%;
-    --secondary-foreground: 214 40% 18%;
+    --secondary: 0 0% 96%;
+    --secondary-foreground: 222 15% 15%;
 
-    --muted: 214 20% 96%;
-    --muted-foreground: 214 12% 42%;
+    --muted: 0 0% 96%;
+    --muted-foreground: 222 10% 45%;
 
     --success: 152 65% 38%;
     --success-foreground: 0 0% 100%;
@@ -43,20 +43,20 @@
     --destructive: 0 75% 52%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 214 20% 88%;
-    --input: 214 20% 88%;
-    --ring: 214 90% 40%;
+    --border: 0 0% 90%;
+    --input: 0 0% 90%;
+    --ring: 24 100% 55%;
 
     --radius: 0.5rem;
 
-    --gradient-hero: linear-gradient(135deg, hsl(230 65% 14%) 0%, hsl(224 70% 22%) 35%, hsl(250 60% 32%) 70%, hsl(265 55% 38%) 100%);
-    --gradient-accent: linear-gradient(135deg, hsl(28 95% 54%) 0%, hsl(22 92% 48%) 100%);
-    --gradient-subtle: linear-gradient(180deg, hsl(214 30% 99%) 0%, hsl(214 25% 96%) 100%);
+    --gradient-hero: linear-gradient(135deg, hsl(0 0% 98%) 0%, hsl(0 0% 94%) 100%);
+    --gradient-accent: linear-gradient(135deg, hsl(20 100% 58%) 0%, hsl(28 100% 50%) 100%);
+    --gradient-subtle: linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(0 0% 97%) 100%);
 
-    --shadow-sm: 0 1px 2px 0 hsl(214 40% 14% / 0.06);
-    --shadow-md: 0 4px 14px -2px hsl(214 40% 14% / 0.08);
-    --shadow-lg: 0 14px 40px -10px hsl(214 40% 14% / 0.18);
-    --shadow-glow: 0 10px 40px -10px hsl(214 90% 40% / 0.45);
+    --shadow-sm: 0 1px 2px 0 hsl(222 10% 10% / 0.05);
+    --shadow-md: 0 4px 14px -2px hsl(222 10% 10% / 0.08);
+    --shadow-lg: 0 14px 40px -10px hsl(222 10% 10% / 0.12);
+    --shadow-glow: 0 10px 40px -10px hsl(24 100% 55% / 0.3);
 
     --transition-base: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 

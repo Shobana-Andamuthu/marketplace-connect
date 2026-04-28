@@ -10,6 +10,8 @@ import { useNotifications } from "@/context/NotificationContext";
 import { ProductService } from "@/services/api";
 import type { Product } from "@/data/mockData";
 import { NotificationsPanel } from "@/components/NotificationsPanel";
+import { PostRequirementModal } from "@/components/PostRequirementModal";
+import { locations } from "@/data/mockData";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -23,6 +25,8 @@ export const Navbar = () => {
   const [open, setOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
+  const [reqOpen, setReqOpen] = useState(false);
+  const [locValue, setLocValue] = useState("All India");
   const [loginRedirect, setLoginRedirect] = useState<string | undefined>(undefined);
   const wrapRef = useRef<HTMLFormElement>(null);
 
@@ -49,7 +53,10 @@ export const Navbar = () => {
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (q.trim()) nav(`/products?q=${encodeURIComponent(q.trim())}`);
+    if (q.trim()) {
+      const locQuery = locValue !== "All India" ? `&location=${encodeURIComponent(locValue)}` : "";
+      nav(`/products?q=${encodeURIComponent(q.trim())}${locQuery}`);
+    }
     setOpen(false);
   };
 
@@ -57,41 +64,62 @@ export const Navbar = () => {
     user?.role === "admin" ? "/admin" : user?.role === "seller" ? "/seller" : "/buyer";
 
   return (
-    <header className="sticky top-0 z-40 bg-background/95 backdrop-blur border-b border-border shadow-sm">
-      <div className="container-page flex items-center gap-3 h-16">
-        <Link to="/" className="flex items-center gap-2 shrink-0">
-          <div className="w-9 h-9 rounded-md bg-primary grid place-items-center text-primary-foreground font-extrabold text-lg">G</div>
-          <span className="font-extrabold text-xl hidden sm:block text-primary">Go<span className="text-accent">Mart</span></span>
+    <header className="sticky top-0 z-40 bg-primary text-primary-foreground shadow-md flex flex-col">
+      <div className="container-page flex items-center gap-3 h-[72px]">
+        <Link to="/" className="flex items-center gap-2 shrink-0 mr-2 md:mr-6">
+          <div className="w-10 h-10 rounded-md bg-white grid place-items-center text-primary font-extrabold text-xl shadow-inner">G</div>
+          <span className="font-extrabold text-2xl hidden lg:block text-white">Go<span className="text-accent">Mart</span></span>
         </Link>
 
-        <button className="hidden lg:flex items-center gap-1 text-xs text-foreground/80 hover:text-primary border border-border rounded-md px-2 h-9 shrink-0">
-          <MapPin className="h-3.5 w-3.5 text-primary" />
-          <span className="font-medium">All India</span>
-          <ChevronDown className="h-3 w-3" />
-        </button>
+        {/* Integrated Search Form */}
+        <form onSubmit={submit} className="relative flex-1 max-w-4xl flex items-center shadow-lg rounded-md bg-white text-foreground" ref={wrapRef}>
+          {/* Location Dropdown */}
+          <div className="hidden sm:flex items-center border-r border-border h-11 px-1 shrink-0 relative w-36 hover:bg-muted/50 rounded-l-md cursor-pointer">
+            <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <select 
+              value={locValue} 
+              onChange={e => setLocValue(e.target.value)}
+              className="w-full h-full pl-9 pr-8 bg-transparent text-sm font-medium appearance-none outline-none cursor-pointer text-foreground/80"
+            >
+              <option value="All India">All India</option>
+              {locations.map(l => <option key={l} value={l}>{l}</option>)}
+            </select>
+            <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 opacity-50 pointer-events-none" />
+          </div>
 
-        <form onSubmit={submit} className="relative flex-1 max-w-3xl" ref={wrapRef}>
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input
-            value={q}
-            onChange={(e) => { setQ(e.target.value); setOpen(true); }}
-            onFocus={() => setOpen(true)}
-            placeholder="Search products, suppliers, services..."
-            className="pl-10 h-11 bg-muted/40 border-border focus-visible:ring-primary"
-          />
+          <div className="flex-1 relative h-11 flex items-center">
+            <Input
+              value={q}
+              onChange={(e) => { setQ(e.target.value); setOpen(true); }}
+              onFocus={() => setOpen(true)}
+              placeholder="Search for Products, Manufacturers, Suppliers..."
+              className="w-full h-full border-0 focus-visible:ring-0 bg-transparent text-base pl-3 pr-10"
+            />
+            {q && (
+              <button type="button" onClick={() => setQ('')} className="absolute right-3 text-muted-foreground hover:text-foreground">
+                <span className="text-xl leading-none">&times;</span>
+              </button>
+            )}
+          </div>
+
+          <Button type="submit" className="h-11 px-4 sm:px-8 bg-accent text-accent-foreground hover:bg-accent/90 rounded-l-none font-bold shadow-none text-base">
+            <Search className="h-5 w-5 sm:mr-2" />
+            <span className="hidden sm:inline">Search</span>
+          </Button>
+
           {open && suggest.length > 0 && (
-            <div className="absolute top-full left-0 right-0 mt-1 bg-popover border border-border rounded-md shadow-lg overflow-hidden animate-fade-in z-50">
+            <div className="absolute top-12 left-0 right-0 lg:left-36 mt-1 bg-card border border-border rounded-md shadow-xl overflow-hidden animate-fade-in z-50">
               {suggest.map((p) => (
                 <Link
                   key={p.id}
                   to={`/products/${p.id}`}
                   onClick={() => setOpen(false)}
-                  className="flex items-center gap-3 px-3 py-2 hover:bg-muted transition-colors"
+                  className="flex items-center gap-3 px-3 py-2.5 hover:bg-muted transition-colors border-b border-border/50 last:border-b-0"
                 >
-                  <ImageWithFallback src={p.image} alt={p.name} seed={p.id} className="w-10 h-10 rounded object-cover" />
+                  <ImageWithFallback src={p.image} alt={p.name} seed={p.id} className="w-12 h-12 rounded object-cover" />
                   <div className="min-w-0">
-                    <div className="text-sm font-medium truncate">{p.name}</div>
-                    <div className="text-xs text-muted-foreground">{p.location} • ₹{p.price.toLocaleString("en-IN")}</div>
+                    <div className="text-sm font-semibold truncate text-foreground">{p.name}</div>
+                    <div className="text-xs text-muted-foreground">{p.location} • <span className="font-bold text-foreground">₹{p.price.toLocaleString("en-IN")}</span></div>
                   </div>
                 </Link>
               ))}
@@ -99,15 +127,18 @@ export const Navbar = () => {
           )}
         </form>
 
-        <nav className="hidden md:flex items-center gap-1">
-          <Button variant="ghost" size="sm" asChild><Link to="/products">Products</Link></Button>
-          <Button size="sm" asChild className="bg-accent text-accent-foreground hover:bg-accent/90 font-semibold gap-1">
-            <Link to="/sell-onboarding"><Store className="h-4 w-4" />Sell on GoMart</Link>
-          </Button>
+        <nav className="hidden xl:flex items-center gap-1 shrink-0 ml-4">
+          <Button variant="ghost" size="sm" asChild className="text-primary-foreground/90 hover:text-white hover:bg-white/10 font-semibold text-[13px]"><Link to="/products"><ShoppingBag className="w-4 h-4 mr-1" /> Buy</Link></Button>
+          <Button variant="ghost" size="sm" asChild className="text-primary-foreground/90 hover:text-white hover:bg-white/10 font-semibold text-[13px]"><Link to="/sell-onboarding"><Store className="w-4 h-4 mr-1" /> Sell</Link></Button>
         </nav>
 
-        <div className="flex items-center gap-1">
-          <Button variant="ghost" size="icon" className="relative" onClick={() => setNotifOpen(true)} aria-label="Notifications">
+        <div className="flex items-center gap-1 md:gap-3 shrink-0 ml-auto xl:ml-0">
+          {/* Post Requirement Button Desktop */}
+          <Button onClick={() => setReqOpen(true)} className="hidden md:flex bg-success text-success-foreground hover:bg-success/90 font-bold items-center gap-1 shadow-md animate-pulse-glow" size="sm">
+            Post Requirement
+          </Button>
+
+          <Button variant="ghost" size="icon" className="relative hover:bg-white/10 text-white" onClick={() => setNotifOpen(true)} aria-label="Notifications">
             <Bell className="h-5 w-5" />
             {unread > 0 && (
               <span className="absolute top-1 right-1 min-w-4 h-4 px-1 grid place-items-center rounded-full bg-accent text-accent-foreground text-[10px] font-bold animate-pulse-glow">
@@ -140,18 +171,55 @@ export const Navbar = () => {
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-            <>
-              <Button variant="ghost" size="sm" asChild><Link to="/login"><UserIcon className="h-4 w-4 mr-1" />Login</Link></Button>
-              <Button variant="default" size="sm" className="bg-accent text-accent-foreground hover:bg-accent/90" asChild>
-                <Link to="/register">Join Free</Link>
-              </Button>
-            </>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="sm" className="gap-1.5 font-bold hover:bg-white/10 hover:text-white px-2">
+                  <UserIcon className="h-5 w-5 opacity-90" />
+                  <div className="hidden sm:flex flex-col items-start leading-[1.1] text-left">
+                    <span className="text-[10px] uppercase font-bold opacity-75 tracking-wider">Sign In</span>
+                    <span className="text-sm font-semibold flex items-center gap-1">Join Free <ChevronDown className="h-3 w-3" /></span>
+                  </div>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56 p-2">
+                <div className="flex flex-col gap-2 p-2 mb-2">
+                  <p className="text-sm font-medium text-center">Welcome to GoMart</p>
+                  <Button className="w-full bg-accent text-accent-foreground hover:bg-accent/90" asChild>
+                    <Link to="/login">Sign In</Link>
+                  </Button>
+                  <div className="text-center text-xs text-muted-foreground mt-1">
+                    New user? <Link to="/register" className="text-primary hover:underline">Join Free</Link>
+                  </div>
+                </div>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild><Link to="/login" className="cursor-pointer py-2"><UserIcon className="h-4 w-4 mr-2" />My Profile</Link></DropdownMenuItem>
+                <DropdownMenuItem asChild><Link to="/login" className="cursor-pointer py-2"><ShoppingBag className="h-4 w-4 mr-2" />Orders</Link></DropdownMenuItem>
+                <DropdownMenuItem asChild><Link to="/login" className="cursor-pointer py-2"><MessageSquare className="h-4 w-4 mr-2" />Messages</Link></DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           )}
-          <Button variant="ghost" size="icon" className="md:hidden" aria-label="Menu"><Menu className="h-5 w-5" /></Button>
+          <Button variant="ghost" size="icon" className="md:hidden hover:bg-white/10 text-white" aria-label="Menu"><Menu className="h-6 w-6" /></Button>
+        </div>
+      </div>
+      
+      {/* Secondary Header (Sub-Navbar) */}
+      <div className="hidden md:block bg-background text-foreground border-b shadow-sm w-full">
+        <div className="container-page flex items-center h-10 gap-6 text-sm font-medium">
+          <Link to="/products" className="hover:text-accent font-semibold flex items-center gap-1.5"><Menu className="h-4 w-4"/> All Categories</Link>
+          <div className="w-px h-4 bg-border"></div>
+          <Link to="/products" className="hover:text-accent">Building & Construction</Link>
+          <Link to="/products" className="hover:text-accent">Industrial Machinery</Link>
+          <Link to="/products" className="hover:text-accent">Electronics & Electrical</Link>
+          <Link to="/products" className="hover:text-accent hidden lg:block">Apparel & Garments</Link>
+          <div className="ml-auto flex items-center gap-4 text-[13px]">
+            <Link to="/seller" className="hover:text-primary flex items-center gap-1.5"><Store className="h-4 w-4 text-muted-foreground"/> Ensure Your Brand presence on GoMart</Link>
+            <Link to="/info/contact" className="hover:text-primary">Help</Link>
+          </div>
         </div>
       </div>
 
       <NotificationsPanel open={notifOpen} onClose={() => setNotifOpen(false)} />
+      <PostRequirementModal open={reqOpen} onClose={() => setReqOpen(false)} />
       <MobileLoginModal
         open={loginOpen}
         onClose={() => setLoginOpen(false)}

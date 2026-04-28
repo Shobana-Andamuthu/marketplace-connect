@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, Search, ShieldCheck, TrendingUp, Globe2, Headphones, Sparkles, Clock, Heart, Award } from "lucide-react";
+import { ArrowRight, Search, ShieldCheck, TrendingUp, Globe2, Headphones, Sparkles, Clock, Heart, Award, Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ProductCard } from "@/components/ProductCard";
@@ -8,6 +8,7 @@ import { ProductRail } from "@/components/ProductRail";
 import { SellerCard } from "@/components/SellerCard";
 import { ProductGridSkeleton } from "@/components/ProductCardSkeleton";
 import { LeadModal } from "@/components/LeadModal";
+import { PostRequirementModal } from "@/components/PostRequirementModal";
 import { CategoryService, ProductService, SellerService } from "@/services/api";
 import type { Category, Product, Seller } from "@/data/mockData";
 import { ImageWithFallback } from "@/components/ImageWithFallback";
@@ -23,6 +24,7 @@ const Home = () => {
   const [sellers, setSellers] = useState<Seller[]>([]);
   const [loading, setLoading] = useState(true);
   const [leadProduct, setLeadProduct] = useState<Product | null>(null);
+  const [reqModal, setReqModal] = useState(false);
   const [q, setQ] = useState("");
 
   useEffect(() => {
@@ -43,94 +45,81 @@ const Home = () => {
 
   return (
     <div className="bg-muted/20">
-      {/* Hero */}
-      <section className="relative overflow-hidden text-primary-foreground">
-        {/* Blue gradient background */}
-        <div className="absolute inset-0 gradient-hero" />
-        {/* Decorative radial glows */}
-        <div className="absolute -top-24 -left-20 w-[480px] h-[480px] rounded-full bg-primary-glow/30 blur-3xl" />
-        <div className="absolute -bottom-32 right-0 w-[520px] h-[520px] rounded-full bg-accent/20 blur-3xl" />
-        {/* Subtle dot pattern */}
-        <div
-          aria-hidden
-          className="absolute inset-0 opacity-[0.12]"
-          style={{
-            backgroundImage:
-              "radial-gradient(rgba(255,255,255,0.9) 1px, transparent 1px)",
-            backgroundSize: "22px 22px",
-          }}
-        />
-
-        <div className="container-page relative py-12 md:py-20 grid lg:grid-cols-[1.15fr_1fr] gap-10 items-center">
-          <div className="animate-fade-in">
-            <span className="inline-flex items-center gap-1.5 bg-white/10 text-white border border-white/20 backdrop-blur px-3 py-1.5 rounded-full text-xs font-semibold mb-4">
-              <Sparkles className="h-3.5 w-3.5 text-accent" /> India's Trusted B2B Marketplace
-            </span>
-            <h1 className="text-4xl md:text-6xl font-extrabold leading-[1.05] mb-4 tracking-tight">
-              Source smarter on <br className="hidden md:block" />
-              <span className="text-gradient-accent">GoMart</span>
-            </h1>
-            <p className="text-base md:text-xl text-white/85 mb-7 max-w-xl">
-              Connect with 50,000+ verified manufacturers, wholesalers & exporters across India — all in one place.
-            </p>
-
-            <form
-              onSubmit={submitSearch}
-              className="bg-card text-foreground rounded-2xl p-2 flex items-center gap-2 shadow-2xl ring-1 ring-white/30 max-w-2xl"
-            >
-              <div className="relative flex-1">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-primary" />
-                <Input
-                  value={q}
-                  onChange={(e) => setQ(e.target.value)}
-                  placeholder="Search for products, suppliers, services..."
-                  className="pl-12 border-0 h-12 md:h-14 text-base focus-visible:ring-0 bg-transparent"
-                />
-              </div>
-              <Button
-                type="submit"
-                className="h-12 md:h-14 px-6 md:px-8 bg-accent text-accent-foreground hover:bg-accent/90 font-bold rounded-xl shadow-lg shadow-accent/30"
-              >
-                Search
-              </Button>
-            </form>
-
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-4 text-xs md:text-sm text-white/75">
-              <span className="font-semibold text-white/90">Popular:</span>
-              {["CNC Machine", "Cotton Fabric", "Solar Inverter", "Basmati Rice", "TMT Bars"].map((t) => (
-                <button
-                  key={t}
-                  onClick={() => nav(`/products?q=${encodeURIComponent(t)}`)}
-                  className="hover:text-accent transition-colors underline-offset-2 hover:underline"
-                >
-                  {t}
-                </button>
+      {/* Hero 3-Column Layout */}
+      <section className="container-page py-4 md:py-6">
+        <div className="grid grid-cols-1 lg:grid-cols-[250px_1fr_280px] xl:grid-cols-[280px_1fr_320px] gap-4">
+          
+          {/* Left: Category Menu */}
+          <div className="hidden lg:flex flex-col bg-card shadow-sm rounded-lg overflow-hidden border h-[420px]">
+            <div className="bg-primary text-primary-foreground font-bold p-3.5 text-[15px] flex items-center gap-2">
+              <Menu className="w-5 h-5"/> Browse Categories
+            </div>
+            <div className="flex flex-col text-sm overflow-y-auto">
+              {cats.slice(0, 9).map(c => (
+                <Link key={c.id} to={`/products?category=${c.id}`} className="py-2.5 px-4 hover:bg-muted font-medium border-b border-border/50 last:border-b-0 flex items-center justify-between group">
+                  <span className="truncate">{c.name}</span>
+                  <ArrowRight className="w-3.5 h-3.5 text-muted-foreground group-hover:text-accent opacity-0 group-hover:opacity-100 transition-opacity" />
+                </Link>
               ))}
             </div>
+            <Link to="/products" className="mt-auto block text-center text-[13px] font-bold text-primary bg-primary/5 py-2 hover:bg-primary/10 transition-colors">
+              View All Categories
+            </Link>
+          </div>
 
-            <div className="mt-8 grid grid-cols-4 gap-4 max-w-lg">
-              {[
-                { n: "50K+", l: "Suppliers" },
-                { n: "1M+", l: "Products" },
-                { n: "200+", l: "Cities" },
-                { n: "2L+", l: "Buyers" },
-              ].map((s) => (
-                <div key={s.l}>
-                  <div className="text-xl md:text-3xl font-extrabold text-accent">{s.n}</div>
-                  <div className="text-[10px] md:text-xs text-white/70 uppercase tracking-wider">{s.l}</div>
-                </div>
-              ))}
+          {/* Center: Banner Slider */}
+          <div className="relative rounded-lg overflow-hidden h-[250px] md:h-[420px] shadow-sm">
+            <img src={bannerIndustrial} alt="B2B Marketplace" className="w-full h-full object-cover" />
+            <div className="absolute inset-0 bg-gradient-to-r from-primary/95 via-primary/80 to-transparent p-8 md:p-12 flex flex-col justify-center text-primary-foreground">
+              <span className="inline-flex items-center gap-1.5 bg-white/10 backdrop-blur w-fit px-3 py-1.5 rounded-full text-[10px] sm:text-xs font-bold mb-4">
+                <ShieldCheck className="h-4 w-4 text-accent" /> India's Trusted B2B Marketplace
+              </span>
+              <h1 className="text-3xl md:text-5xl font-extrabold leading-[1.1] mb-3">
+                Source smarter on <span className="text-accent">GoMart</span>
+              </h1>
+              <p className="text-white/80 font-medium mb-8 max-w-md hidden sm:block">
+                Connect with 50,000+ verified manufacturers, wholesalers & exporters across India.
+              </p>
+              
+              {/* Only show search on mobile since Desktop has heavy navbar search now */}
+              <form onSubmit={submitSearch} className="lg:hidden bg-card text-foreground rounded-xl p-1.5 flex items-center shadow-lg w-full max-w-lg mb-6">
+                <Search className="h-5 w-5 text-muted-foreground ml-3 shrink-0" />
+                <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search products..." className="border-0 focus-visible:ring-0 bg-transparent h-10 px-2 text-base" />
+                <Button type="submit" className="h-10 px-5 bg-accent text-accent-foreground font-bold rounded-lg shrink-0">Search</Button>
+              </form>
+
+              <div className="flex gap-3 text-center max-w-sm mt-auto">
+                <div className="bg-background/10 backdrop-blur rounded p-2 flex-1 border border-white/10"><div className="font-extrabold text-xl text-accent">50K+</div><div className="text-[10px] uppercase font-semibold">Suppliers</div></div>
+                <div className="bg-background/10 backdrop-blur rounded p-2 flex-1 border border-white/10"><div className="font-extrabold text-xl text-accent">1M+</div><div className="text-[10px] uppercase font-semibold">Products</div></div>
+              </div>
             </div>
           </div>
-          <div className="hidden lg:block animate-fade-in relative">
-            <div className="absolute -inset-4 bg-gradient-to-br from-accent/30 to-primary-glow/30 blur-2xl rounded-3xl" />
-            <img
-              src={hero}
-              alt="B2B trade marketplace"
-              width={1600}
-              height={900}
-              className="relative rounded-2xl shadow-2xl ring-1 ring-white/20"
-            />
+
+          {/* Right: Post Requirement Box */}
+          <div className="bg-card border shadow-sm rounded-lg p-5 h-[420px] hidden lg:flex flex-col">
+            <h3 className="font-extrabold text-[17px] mb-0.5 text-primary leading-tight">Tell us what you need</h3>
+            <p className="text-[12px] text-muted-foreground mb-4 font-medium">Get multiple quotes within 24 hours!</p>
+            
+            <form onSubmit={(e) => { e.preventDefault(); setReqModal(true); }} className="space-y-4 flex-1 flex flex-col">
+              <div className="space-y-1.5">
+                <label className="text-[11px] font-bold text-foreground/80 uppercase tracking-widest block">I am looking for</label>
+                <Input placeholder="e.g. Cotton T-Shirts, Lathe Machine" required className="h-10 bg-muted/40 font-medium" />
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-[11px] font-bold text-foreground/80 uppercase tracking-widest block">Estimated Quantity</label>
+                <Input placeholder="e.g. 100" required className="h-10 bg-muted/40 font-medium" />
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-[11px] font-bold text-foreground/80 uppercase tracking-widest block">Mobile Number</label>
+                <div className="flex rounded-md overflow-hidden border bg-muted/40 focus-within:ring-1 focus-within:ring-ring">
+                  <div className="bg-transparent px-2.5 flex items-center font-bold text-xs border-r text-foreground/70">+91</div>
+                  <Input placeholder="10-digit number" required maxLength={10} className="h-10 border-0 rounded-none focus-visible:ring-0 px-2 bg-transparent font-medium" />
+                </div>
+              </div>
+              <Button type="submit" className="w-full mt-auto h-12 text-base font-extrabold bg-accent text-accent-foreground hover:bg-accent/90 shadow-md">
+                Post Requirement
+              </Button>
+            </form>
           </div>
         </div>
       </section>
@@ -299,7 +288,9 @@ const Home = () => {
         </div>
       </section>
 
+      {/* Lead Modals */}
       <LeadModal product={leadProduct} open={!!leadProduct} onClose={() => setLeadProduct(null)} />
+      <PostRequirementModal open={reqModal} onClose={() => setReqModal(false)} />
     </div>
   );
 };

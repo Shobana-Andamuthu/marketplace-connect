@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { ProductService, CategoryService } from "@/services/api";
 import { locations, type Category, type Product } from "@/data/mockData";
 import { ProductCard } from "@/components/ProductCard";
+import { ProductListCard } from "@/components/ProductListCard";
 import { LeadModal } from "@/components/LeadModal";
 import { ProductGridSkeleton } from "@/components/ProductCardSkeleton";
 import { EmptyState } from "@/components/EmptyState";
@@ -12,7 +13,10 @@ import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Button } from "@/components/ui/button";
-import { SlidersHorizontal, X } from "lucide-react";
+import { SlidersHorizontal, X, LayoutGrid, List as ListIcon } from "lucide-react";
+
+// Mock business types
+const businessTypes = ["Manufacturer", "Wholesaler", "Exporter", "Retailer"];
 
 const ProductsList = () => {
   const [params, setParams] = useSearchParams();
@@ -27,8 +31,10 @@ const ProductsList = () => {
 
   const [selectedCat, setSelectedCat] = useState<string>(initialCat);
   const [selectedLoc, setSelectedLoc] = useState<string>("");
+  const [selectedBiz, setSelectedBiz] = useState<string>("");
   const [priceRange, setPriceRange] = useState<[number, number]>([0, 1500000]);
   const [filterOpen, setFilterOpen] = useState(false);
+  const [viewMode, setViewMode] = useState<"grid" | "list">("list");
 
   const load = () => {
     setLoading(true); setError(null);
@@ -47,9 +53,9 @@ const ProductsList = () => {
       if (p.price < priceRange[0] || p.price > priceRange[1]) return false;
       return true;
     });
-  }, [all, q, selectedCat, selectedLoc, priceRange]);
+  }, [all, q, selectedCat, selectedLoc, selectedBiz, priceRange]);
 
-  const clearFilters = () => { setSelectedCat(""); setSelectedLoc(""); setPriceRange([0, 1500000]); setParams({}); };
+  const clearFilters = () => { setSelectedCat(""); setSelectedLoc(""); setSelectedBiz(""); setPriceRange([0, 1500000]); setParams({}); };
 
   const Filters = (
     <aside className="bg-card border border-border rounded-lg p-5 space-y-6 h-fit sticky top-20">
@@ -80,7 +86,7 @@ const ProductsList = () => {
       </div>
       <div>
         <Label className="text-sm font-semibold mb-3 block">Location</Label>
-        <RadioGroup value={selectedLoc} onValueChange={setSelectedLoc} className="space-y-2">
+        <RadioGroup value={selectedLoc} onValueChange={setSelectedLoc} className="space-y-2 max-h-48 overflow-y-auto">
           {locations.map((l) => (
             <label key={l} className="flex items-center gap-2 text-sm cursor-pointer hover:text-primary">
               <RadioGroupItem value={l} id={`loc-${l}`} />
@@ -92,16 +98,50 @@ const ProductsList = () => {
           <button onClick={() => setSelectedLoc("")} className="text-xs text-primary hover:underline mt-2">Clear location</button>
         )}
       </div>
+      <div>
+        <Label className="text-sm font-semibold mb-3 block">Business Type</Label>
+        <RadioGroup value={selectedBiz} onValueChange={setSelectedBiz} className="space-y-2">
+          {businessTypes.map((b) => (
+            <label key={b} className="flex items-center gap-2 text-sm cursor-pointer hover:text-primary">
+              <RadioGroupItem value={b} id={`biz-${b}`} />
+              <span>{b}</span>
+            </label>
+          ))}
+        </RadioGroup>
+        {selectedBiz && (
+          <button onClick={() => setSelectedBiz("")} className="text-xs text-primary hover:underline mt-2">Clear selection</button>
+        )}
+      </div>
     </aside>
   );
 
   return (
-    <div className="container-page py-8">
-      <div className="mb-6">
-        <h1 className="text-2xl md:text-3xl font-bold">
-          {q ? `Search: "${q}"` : "All Products"}
-        </h1>
-        <p className="text-muted-foreground text-sm mt-1">{loading ? "Loading…" : `${filtered.length} products found`}</p>
+    <div className="container-page py-6">
+      <div className="mb-4 flex flex-col md:flex-row md:items-end justify-between gap-4 border-b pb-4">
+        <div>
+          <h1 className="text-2xl md:text-3xl font-bold">
+            {q ? `Search: "${q}"` : "All Products"}
+          </h1>
+          <p className="text-muted-foreground text-sm mt-1 font-medium">{loading ? "Loading…" : `${filtered.length} products & services found`}</p>
+        </div>
+        
+        {/* View Toggle */}
+        <div className="flex items-center gap-2 self-start md:self-auto bg-muted/50 p-1 rounded-md border border-border">
+          <button 
+            onClick={() => setViewMode("list")} 
+            className={`p-1.5 rounded-sm transition-colors ${viewMode === "list" ? "bg-background shadow-sm text-primary" : "text-muted-foreground hover:text-foreground"}`}
+            title="List View"
+          >
+            <ListIcon className="w-5 h-5" />
+          </button>
+          <button 
+            onClick={() => setViewMode("grid")} 
+            className={`p-1.5 rounded-sm transition-colors ${viewMode === "grid" ? "bg-background shadow-sm text-primary" : "text-muted-foreground hover:text-foreground"}`}
+            title="Grid View"
+          >
+            <LayoutGrid className="w-5 h-5" />
+          </button>
+        </div>
       </div>
 
       <div className="lg:hidden mb-4">
@@ -135,11 +175,19 @@ const ProductsList = () => {
                 action={<Button variant="outline" onClick={clearFilters}>Reset filters</Button>}
               />
             ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5">
-                {filtered.map((p) => (
-                  <ProductCard key={p.id} product={p} onContact={setLeadProduct} />
-                ))}
-              </div>
+              viewMode === "list" ? (
+                <div className="flex flex-col gap-4">
+                  {filtered.map((p) => (
+                    <ProductListCard key={p.id} product={p} onContact={setLeadProduct} />
+                  ))}
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
+                  {filtered.map((p) => (
+                    <ProductCard key={p.id} product={p} onContact={setLeadProduct} />
+                  ))}
+                </div>
+              )
             )}
         </div>
       </div>

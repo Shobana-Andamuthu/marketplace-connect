@@ -12,7 +12,6 @@ import {
 const Login = () => {
   const { login } = useAuth();
   const nav = useNavigate();
-  const [role, setRole] = useState<"buyer" | "seller" | "admin">("buyer");
   const [email, setEmail] = useState("");
   const [pw, setPw] = useState("");
   const [busy, setBusy] = useState(false);
@@ -21,7 +20,7 @@ const Login = () => {
     e.preventDefault();
     setBusy(true);
     try {
-      const u = await login(email || `${role}@demo.com`, pw, role);
+      const u = await login(email || "buyer@demo.com", pw);
       toast({ title: `Welcome back, ${u.name}!` });
       nav(u.role === "admin" ? "/admin" : u.role === "seller" ? "/seller" : "/buyer");
     } finally { setBusy(false); }
@@ -37,23 +36,19 @@ const Login = () => {
         <h1 className="text-2xl font-bold mb-1">Welcome back</h1>
         <p className="text-sm text-muted-foreground mb-5">Sign in to your account</p>
 
-        <Tabs value={role} onValueChange={(v) => setRole(v as any)} className="mb-5">
-          <TabsList className="grid grid-cols-3 w-full">
-            <TabsTrigger value="buyer">Buyer</TabsTrigger>
-            <TabsTrigger value="seller">Seller</TabsTrigger>
-            <TabsTrigger value="admin">Admin</TabsTrigger>
-          </TabsList>
-          <TabsContent value={role}>
-            <p className="text-xs text-muted-foreground mt-2">
-              Demo credentials: <code className="bg-muted px-1 rounded">{role}@demo.com</code> / any password
-            </p>
-          </TabsContent>
-        </Tabs>
+        <div className="mb-5 bg-muted/50 p-3 rounded-md border text-sm text-muted-foreground">
+          <p className="font-medium mb-1 text-foreground">Demo Accounts (any pbw):</p>
+          <ul className="list-disc pl-4 space-y-0.5 mt-1 text-xs">
+            <li><code>buyer@demo.com</code></li>
+            <li><code>seller@demo.com</code></li>
+            <li><code>admin@demo.com</code></li>
+          </ul>
+        </div>
 
         <form onSubmit={submit} className="space-y-4">
           <div className="grid gap-2">
             <Label>Email</Label>
-            <Input type="email" placeholder={`${role}@demo.com`} value={email} onChange={(e) => setEmail(e.target.value)} />
+            <Input type="email" placeholder="Email address" value={email} onChange={(e) => setEmail(e.target.value)} />
           </div>
           <div className="grid gap-2">
             <Label>Password</Label>

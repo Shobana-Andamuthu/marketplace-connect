@@ -47,13 +47,13 @@ const Home = () => {
         <div className="container-page py-10 md:py-14 grid lg:grid-cols-[1.1fr_1fr] gap-8 items-center">
           <div className="animate-fade-in">
             <span className="inline-flex items-center gap-1 bg-accent/20 text-accent border border-accent/30 px-2.5 py-1 rounded-full text-xs font-semibold mb-3">
-              <Sparkles className="h-3 w-3" /> India's #1 B2B Marketplace
+              <Sparkles className="h-3 w-3" /> India's Trusted B2B Marketplace
             </span>
             <h1 className="text-3xl md:text-5xl font-bold leading-[1.1] mb-3">
-              Source from <span className="text-gradient-accent">verified suppliers</span> across India
+              Source smarter on <span className="text-gradient-accent">GoMart</span> — India's B2B hub
             </h1>
             <p className="text-base md:text-lg text-primary-foreground/80 mb-5 max-w-xl">
-              Connect with 50,000+ manufacturers, wholesalers and exporters in one place.
+              Connect with 50,000+ verified manufacturers, wholesalers and exporters across India.
             </p>
 
             <form onSubmit={submitSearch} className="bg-card text-foreground rounded-lg p-1.5 flex shadow-lg max-w-2xl">
@@ -182,7 +182,7 @@ const Home = () => {
       <section className="container-page py-2">
         <Link to="/sell" className="block relative overflow-hidden rounded-xl group">
           <div className="aspect-[4/1] gradient-hero relative">
-            <img src={bannerIndustrial} alt="Sell on BharatTrade" loading="lazy" className="w-full h-full object-cover opacity-30" />
+            <img src={bannerIndustrial} alt="Sell on GoMart" loading="lazy" className="w-full h-full object-cover opacity-30" />
             <div className="absolute inset-0 flex items-center justify-between px-6 md:px-12 text-primary-foreground">
               <div>
                 <div className="text-lg md:text-3xl font-bold">Sell to 2 Lakh+ Verified Buyers</div>
@@ -254,7 +254,7 @@ const Home = () => {
       {/* CTA */}
       <section className="container-page pb-12">
         <div className="rounded-xl gradient-hero text-primary-foreground p-8 md:p-12 text-center">
-          <h2 className="text-2xl md:text-3xl font-bold mb-2">Grow your business with BharatTrade</h2>
+          <h2 className="text-2xl md:text-3xl font-bold mb-2">Grow your business with GoMart</h2>
           <p className="text-primary-foreground/80 max-w-xl mx-auto mb-5 text-sm md:text-base">
             Join thousands of manufacturers reaching qualified buyers every day.
           </p>

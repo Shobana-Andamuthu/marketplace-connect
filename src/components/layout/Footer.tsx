@@ -39,8 +39,8 @@ export const Footer = () => (
     </div>
     <div className="border-t border-sidebar-border">
       <div className="container-page py-5 text-xs text-sidebar-foreground/60 flex flex-wrap justify-between gap-2">
-        <span>© {new Date().getFullYear()} BharatTrade. All rights reserved.</span>
-        <span>Made with care for Indian SMEs.</span>
+        <span>© {new Date().getFullYear()} GoMart. All rights reserved.</span>
+        <span>Made in India, for Indian businesses.</span>
       </div>
     </div>
   </footer>

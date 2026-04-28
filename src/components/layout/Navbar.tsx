@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import { Bell, Search, ShoppingBag, User as UserIcon, Menu, MessageSquare, LogOut, MapPin, Store, ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { MobileLoginModal } from "@/components/MobileLoginModal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ImageWithFallback } from "@/components/ImageWithFallback";
@@ -21,7 +22,15 @@ export const Navbar = () => {
   const [suggest, setSuggest] = useState<Product[]>([]);
   const [open, setOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [loginOpen, setLoginOpen] = useState(false);
+  const [loginRedirect, setLoginRedirect] = useState<string | undefined>(undefined);
   const wrapRef = useRef<HTMLFormElement>(null);
+
+  const requireAuth = (redirect: string) => {
+    if (user) { nav(redirect); return; }
+    setLoginRedirect(redirect);
+    setLoginOpen(true);
+  };
 
   useEffect(() => {
     if (!q) { setSuggest([]); return; }
@@ -93,7 +102,7 @@ export const Navbar = () => {
         <nav className="hidden md:flex items-center gap-1">
           <Button variant="ghost" size="sm" asChild><Link to="/products">Products</Link></Button>
           <Button size="sm" asChild className="bg-accent text-accent-foreground hover:bg-accent/90 font-semibold gap-1">
-            <Link to="/sell"><Store className="h-4 w-4" />Sell on GoMart</Link>
+            <Link to="/sell-onboarding"><Store className="h-4 w-4" />Sell on GoMart</Link>
           </Button>
         </nav>
 
@@ -106,8 +115,8 @@ export const Navbar = () => {
               </span>
             )}
           </Button>
-          <Button variant="ghost" size="icon" asChild aria-label="Messages">
-            <Link to="/chat"><MessageSquare className="h-5 w-5" /></Link>
+          <Button variant="ghost" size="icon" aria-label="Messages" onClick={() => requireAuth("/chat")}>
+            <MessageSquare className="h-5 w-5" />
           </Button>
 
           {user ? (
@@ -143,6 +152,13 @@ export const Navbar = () => {
       </div>
 
       <NotificationsPanel open={notifOpen} onClose={() => setNotifOpen(false)} />
+      <MobileLoginModal
+        open={loginOpen}
+        onClose={() => setLoginOpen(false)}
+        onSuccessRedirect={loginRedirect}
+        title="Sign In to Continue"
+        description="Enter your mobile number to access messages and your GoMart account"
+      />
     </header>
   );
 };

@@ -4,6 +4,7 @@ import type { Product } from "@/data/mockData";
 import { sellers } from "@/data/mockData";
 import { Button } from "@/components/ui/button";
 import { StarRating } from "@/components/StarRating";
+import { ImageWithFallback } from "@/components/ImageWithFallback";
 import { cn } from "@/lib/utils";
 
 const badgeStyles: Record<string, string> = {
@@ -19,10 +20,10 @@ export const ProductCard = ({ product, onContact }: { product: Product; onContac
   return (
     <article className="card-product flex flex-col group h-full">
       <Link to={`/products/${product.id}`} className="relative block aspect-square overflow-hidden bg-muted">
-        <img
+        <ImageWithFallback
           src={product.image}
           alt={product.name}
-          loading="lazy"
+          seed={product.id}
           className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
         />
         {product.badge && (

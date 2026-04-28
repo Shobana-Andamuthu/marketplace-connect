@@ -3,6 +3,7 @@ import { Bell, Search, ShoppingBag, User as UserIcon, Menu, MessageSquare, LogOu
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ImageWithFallback } from "@/components/ImageWithFallback";
 import { useAuth } from "@/context/AuthContext";
 import { useNotifications } from "@/context/NotificationContext";
 import { ProductService } from "@/services/api";
@@ -78,7 +79,7 @@ export const Navbar = () => {
                   onClick={() => setOpen(false)}
                   className="flex items-center gap-3 px-3 py-2 hover:bg-muted transition-colors"
                 >
-                  <img src={p.image} alt={p.name} className="w-10 h-10 rounded object-cover" loading="lazy" />
+                  <ImageWithFallback src={p.image} alt={p.name} seed={p.id} className="w-10 h-10 rounded object-cover" />
                   <div className="min-w-0">
                     <div className="text-sm font-medium truncate">{p.name}</div>
                     <div className="text-xs text-muted-foreground">{p.location} • ₹{p.price.toLocaleString("en-IN")}</div>

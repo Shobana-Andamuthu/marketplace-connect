@@ -17,6 +17,10 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Chat from "./pages/Chat";
 import NotFound from "./pages/NotFound";
+import SellOnboarding from "./pages/SellOnboarding";
+import About from "./pages/info/About";
+import Contact from "./pages/info/Contact";
+import Legal from "./pages/info/Legal";
 
 import SellerOverview from "./pages/dashboards/SellerOverview";
 import SellerProducts from "./pages/dashboards/SellerProducts";
@@ -48,7 +52,17 @@ const App = () => (
                 <Route path="/sellers/:id" element={<SellerProfile />} />
                 <Route path="/sell" element={<Register />} />
                 <Route path="/chat" element={<Chat />} />
+                <Route path="/about" element={<About />} />
+                <Route path="/contact" element={<Contact />} />
+                <Route path="/terms" element={<Legal />} />
+                <Route path="/privacy" element={<Legal />} />
+                <Route path="/help" element={<Legal />} />
+                <Route path="/trust-safety" element={<Legal />} />
+                <Route path="/careers" element={<Legal />} />
               </Route>
+
+              {/* Seller onboarding (no public layout) */}
+              <Route path="/sell-onboarding" element={<SellOnboarding />} />
 
               {/* Auth */}
               <Route path="/login" element={<Login />} />

@@ -11,7 +11,7 @@ import { LeadModal } from "@/components/LeadModal";
 import { CategoryService, ProductService, SellerService } from "@/services/api";
 import type { Category, Product, Seller } from "@/data/mockData";
 import { ImageWithFallback } from "@/components/ImageWithFallback";
-import hero from "@/assets/hero-marketplace.jpg";
+import hero from "@/assets/hero-warehouse.jpg";
 import bannerIndustrial from "@/assets/banner-industrial.jpg";
 import bannerTextile from "@/assets/banner-textile.jpg";
 import bannerElectronics from "@/assets/banner-electronics.jpg";

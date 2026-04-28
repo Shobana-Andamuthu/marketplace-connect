@@ -10,6 +10,7 @@ import { ProductGridSkeleton } from "@/components/ProductCardSkeleton";
 import { LeadModal } from "@/components/LeadModal";
 import { CategoryService, ProductService, SellerService } from "@/services/api";
 import type { Category, Product, Seller } from "@/data/mockData";
+import { ImageWithFallback } from "@/components/ImageWithFallback";
 import hero from "@/assets/hero-marketplace.jpg";
 import bannerIndustrial from "@/assets/banner-industrial.jpg";
 import bannerTextile from "@/assets/banner-textile.jpg";
@@ -43,44 +44,71 @@ const Home = () => {
   return (
     <div className="bg-muted/20">
       {/* Hero */}
-      <section className="relative gradient-hero text-primary-foreground overflow-hidden">
-        <div className="container-page py-10 md:py-14 grid lg:grid-cols-[1.1fr_1fr] gap-8 items-center">
+      <section className="relative overflow-hidden text-primary-foreground">
+        {/* Blue gradient background */}
+        <div className="absolute inset-0 gradient-hero" />
+        {/* Decorative radial glows */}
+        <div className="absolute -top-24 -left-20 w-[480px] h-[480px] rounded-full bg-primary-glow/30 blur-3xl" />
+        <div className="absolute -bottom-32 right-0 w-[520px] h-[520px] rounded-full bg-accent/20 blur-3xl" />
+        {/* Subtle dot pattern */}
+        <div
+          aria-hidden
+          className="absolute inset-0 opacity-[0.12]"
+          style={{
+            backgroundImage:
+              "radial-gradient(rgba(255,255,255,0.9) 1px, transparent 1px)",
+            backgroundSize: "22px 22px",
+          }}
+        />
+
+        <div className="container-page relative py-12 md:py-20 grid lg:grid-cols-[1.15fr_1fr] gap-10 items-center">
           <div className="animate-fade-in">
-            <span className="inline-flex items-center gap-1 bg-accent/20 text-accent border border-accent/30 px-2.5 py-1 rounded-full text-xs font-semibold mb-3">
-              <Sparkles className="h-3 w-3" /> India's Trusted B2B Marketplace
+            <span className="inline-flex items-center gap-1.5 bg-white/10 text-white border border-white/20 backdrop-blur px-3 py-1.5 rounded-full text-xs font-semibold mb-4">
+              <Sparkles className="h-3.5 w-3.5 text-accent" /> India's Trusted B2B Marketplace
             </span>
-            <h1 className="text-3xl md:text-5xl font-bold leading-[1.1] mb-3">
-              Source smarter on <span className="text-gradient-accent">GoMart</span> — India's B2B hub
+            <h1 className="text-4xl md:text-6xl font-extrabold leading-[1.05] mb-4 tracking-tight">
+              Source smarter on <br className="hidden md:block" />
+              <span className="text-gradient-accent">GoMart</span>
             </h1>
-            <p className="text-base md:text-lg text-primary-foreground/80 mb-5 max-w-xl">
-              Connect with 50,000+ verified manufacturers, wholesalers and exporters across India.
+            <p className="text-base md:text-xl text-white/85 mb-7 max-w-xl">
+              Connect with 50,000+ verified manufacturers, wholesalers & exporters across India — all in one place.
             </p>
 
-            <form onSubmit={submitSearch} className="bg-card text-foreground rounded-lg p-1.5 flex shadow-lg max-w-2xl">
+            <form
+              onSubmit={submitSearch}
+              className="bg-card text-foreground rounded-2xl p-2 flex items-center gap-2 shadow-2xl ring-1 ring-white/30 max-w-2xl"
+            >
               <div className="relative flex-1">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-primary" />
                 <Input
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
-                  placeholder="What are you looking for?"
-                  className="pl-9 border-0 h-11 focus-visible:ring-0 bg-transparent"
+                  placeholder="Search for products, suppliers, services..."
+                  className="pl-12 border-0 h-12 md:h-14 text-base focus-visible:ring-0 bg-transparent"
                 />
               </div>
-              <Button type="submit" className="h-11 px-6 bg-accent text-accent-foreground hover:bg-accent/90 font-semibold">
+              <Button
+                type="submit"
+                className="h-12 md:h-14 px-6 md:px-8 bg-accent text-accent-foreground hover:bg-accent/90 font-bold rounded-xl shadow-lg shadow-accent/30"
+              >
                 Search
               </Button>
             </form>
 
-            <div className="flex flex-wrap gap-2 mt-3 text-xs text-primary-foreground/70">
-              <span>Popular:</span>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-4 text-xs md:text-sm text-white/75">
+              <span className="font-semibold text-white/90">Popular:</span>
               {["CNC Machine", "Cotton Fabric", "Solar Inverter", "Basmati Rice", "TMT Bars"].map((t) => (
-                <button key={t} onClick={() => nav(`/products?q=${encodeURIComponent(t)}`)} className="hover:text-accent underline-offset-2 hover:underline">
+                <button
+                  key={t}
+                  onClick={() => nav(`/products?q=${encodeURIComponent(t)}`)}
+                  className="hover:text-accent transition-colors underline-offset-2 hover:underline"
+                >
                   {t}
                 </button>
               ))}
             </div>
 
-            <div className="mt-7 grid grid-cols-4 gap-4 max-w-lg">
+            <div className="mt-8 grid grid-cols-4 gap-4 max-w-lg">
               {[
                 { n: "50K+", l: "Suppliers" },
                 { n: "1M+", l: "Products" },
@@ -88,14 +116,21 @@ const Home = () => {
                 { n: "2L+", l: "Buyers" },
               ].map((s) => (
                 <div key={s.l}>
-                  <div className="text-xl md:text-2xl font-bold text-accent">{s.n}</div>
-                  <div className="text-[10px] md:text-xs text-primary-foreground/70 uppercase tracking-wider">{s.l}</div>
+                  <div className="text-xl md:text-3xl font-extrabold text-accent">{s.n}</div>
+                  <div className="text-[10px] md:text-xs text-white/70 uppercase tracking-wider">{s.l}</div>
                 </div>
               ))}
             </div>
           </div>
-          <div className="hidden lg:block animate-fade-in">
-            <img src={hero} alt="B2B trade marketplace" width={1600} height={900} className="rounded-xl shadow-lg" />
+          <div className="hidden lg:block animate-fade-in relative">
+            <div className="absolute -inset-4 bg-gradient-to-br from-accent/30 to-primary-glow/30 blur-2xl rounded-3xl" />
+            <img
+              src={hero}
+              alt="B2B trade marketplace"
+              width={1600}
+              height={900}
+              className="relative rounded-2xl shadow-2xl ring-1 ring-white/20"
+            />
           </div>
         </div>
       </section>

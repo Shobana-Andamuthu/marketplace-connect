@@ -128,7 +128,7 @@ const Home = () => {
           </div>
           <Link to="/products" className="text-sm text-primary hover:underline">View all →</Link>
         </div>
-        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3">
+        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-12 gap-2">
           {cats.map((c) => (
             <Link
               key={c.id}
@@ -212,8 +212,8 @@ const Home = () => {
             <p className="text-xs md:text-sm text-muted-foreground mt-0.5">Verified manufacturers with proven track record</p>
           </div>
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-          {sellers.slice(0, 8).map((s) => <SellerCard key={s.id} seller={s} />)}
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3">
+          {sellers.slice(0, 12).map((s) => <SellerCard key={s.id} seller={s} />)}
         </div>
       </section>
 
@@ -243,8 +243,8 @@ const Home = () => {
           <Link to="/products" className="text-sm text-primary hover:underline">View all →</Link>
         </div>
         {loading ? <ProductGridSkeleton count={12} /> : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
-            {products.slice(0, 18).map((p) => (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-2.5">
+            {products.slice(0, 24).map((p) => (
               <ProductCard key={p.id} product={p} onContact={setLeadProduct} />
             ))}
           </div>

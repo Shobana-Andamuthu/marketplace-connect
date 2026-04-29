@@ -1,13 +1,30 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ProductService, SellerService } from "@/services/api";
-import type { Product, Seller } from "@/data/mockData";
+import { products as allProducts, type Product, type Seller } from "@/data/mockData";
 import { Loader } from "@/components/Loader";
 import { EmptyState } from "@/components/EmptyState";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { LeadModal } from "@/components/LeadModal";
-import { CheckCircle2, MapPin, MessageSquare, Phone, ShieldCheck, Star } from "lucide-react";
+import { ProductCard } from "@/components/ProductCard";
+import { StarRating } from "@/components/StarRating";
+import { ImageWithFallback } from "@/components/ImageWithFallback";
+import {
+  CheckCircle2, MapPin, MessageSquare, Phone, ShieldCheck, Award, Clock, Truck, FileCheck, Building2,
+} from "lucide-react";
+
+const RECENT_KEY = "gomart_recent_products";
+const recentlyViewed = (): string[] => {
+  try { return JSON.parse(localStorage.getItem(RECENT_KEY) || "[]"); } catch { return []; }
+};
+const pushRecent = (id: string) => {
+  try {
+    const cur = recentlyViewed().filter((x) => x !== id);
+    cur.unshift(id);
+    localStorage.setItem(RECENT_KEY, JSON.stringify(cur.slice(0, 12)));
+  } catch {}
+};
 
 const ProductDetail = () => {
   const { id } = useParams();
@@ -15,97 +32,275 @@ const ProductDetail = () => {
   const [seller, setSeller] = useState<Seller | null>(null);
   const [loading, setLoading] = useState(true);
   const [leadOpen, setLeadOpen] = useState(false);
+  const [activeImg, setActiveImg] = useState(0);
 
   useEffect(() => {
     if (!id) return;
     setLoading(true);
+    setActiveImg(0);
+    window.scrollTo({ top: 0, behavior: "smooth" });
     ProductService.get(id).then(async (p) => {
       setProduct(p);
-      if (p) setSeller(await SellerService.get(p.sellerId));
+      if (p) {
+        setSeller(await SellerService.get(p.sellerId));
+        pushRecent(p.id);
+      }
       setLoading(false);
     });
   }, [id]);
 
+  const similar = useMemo(() => {
+    if (!product) return [];
+    return allProducts.filter((p) => p.categoryId === product.categoryId && p.id !== product.id).slice(0, 6);
+  }, [product]);
+
+  const recent = useMemo(() => {
+    if (!product) return [];
+    return recentlyViewed()
+      .filter((x) => x !== product.id)
+      .map((x) => allProducts.find((p) => p.id === x))
+      .filter(Boolean)
+      .slice(0, 6) as Product[];
+  }, [product]);
+
   if (loading) return <Loader label="Fetching product…" />;
   if (!product) return <div className="container-page py-10"><EmptyState title="Product not found" /></div>;
 
-  return (
-    <div className="container-page py-8">
-      <nav className="text-xs text-muted-foreground mb-4">
-        <Link to="/" className="hover:text-primary">Home</Link> / <Link to="/products" className="hover:text-primary">Products</Link> / <span className="text-foreground">{product.name}</span>
-      </nav>
+  const gallery = product.images && product.images.length > 0 ? product.images : [product.image];
+  const reviews = product.reviewsList || [];
 
-      <div className="grid lg:grid-cols-[1.1fr_1fr_320px] gap-6">
+  return (
+    <div className="bg-muted/20 min-h-screen pb-12">
+      {/* Breadcrumb */}
+      <div className="bg-card border-b">
+        <nav className="container-page text-xs text-muted-foreground py-3 truncate">
+          <Link to="/" className="hover:text-primary">Home</Link>
+          <span className="mx-1.5">/</span>
+          <Link to="/products" className="hover:text-primary">Products</Link>
+          <span className="mx-1.5">/</span>
+          <Link to={`/products?category=${product.categoryId}`} className="hover:text-primary capitalize">{product.categoryId}</Link>
+          <span className="mx-1.5">/</span>
+          <span className="text-foreground font-medium">{product.name}</span>
+        </nav>
+      </div>
+
+      <div className="container-page py-6 grid lg:grid-cols-[1.05fr_1fr_320px] gap-6">
+        {/* Gallery */}
         <div>
-          <div className="rounded-xl border border-border overflow-hidden bg-muted">
-            <img src={product.image} alt={product.name} className="w-full aspect-square object-cover" />
+          <div className="rounded-xl border border-border overflow-hidden bg-white shadow-sm">
+            <ImageWithFallback
+              src={gallery[activeImg]}
+              alt={product.name}
+              seed={`${product.id}-${activeImg}`}
+              className="w-full aspect-square object-cover"
+            />
           </div>
-          <div className="grid grid-cols-4 gap-2 mt-3">
-            {[0,1,2,3].map((i) => (
-              <div key={i} className="aspect-square rounded-md border border-border overflow-hidden bg-muted opacity-80 hover:opacity-100 cursor-pointer">
-                <img src={product.image} alt="" className="w-full h-full object-cover" />
+          <div className="grid grid-cols-5 gap-2 mt-3">
+            {gallery.map((g, i) => (
+              <button
+                key={i}
+                onClick={() => setActiveImg(i)}
+                className={`aspect-square rounded-md border-2 overflow-hidden bg-muted transition-all ${activeImg === i ? "border-accent shadow-md" : "border-border opacity-70 hover:opacity-100 hover:border-primary"}`}
+              >
+                <ImageWithFallback src={g} alt={`thumb-${i}`} seed={`${product.id}-thumb-${i}`} className="w-full h-full object-cover" />
+              </button>
+            ))}
+          </div>
+
+          {/* Trust signals strip */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-5">
+            {[
+              { icon: ShieldCheck, t: "Verified Supplier" },
+              { icon: Truck, t: "Pan-India Delivery" },
+              { icon: FileCheck, t: "ISO Certified" },
+              { icon: Award, t: "Quality Assured" },
+            ].map((f) => (
+              <div key={f.t} className="bg-card border border-border rounded-md p-2.5 flex items-center gap-2">
+                <div className="w-8 h-8 rounded bg-accent/10 text-accent grid place-items-center shrink-0">
+                  <f.icon className="h-4 w-4" />
+                </div>
+                <span className="text-[11px] font-semibold leading-tight">{f.t}</span>
               </div>
             ))}
           </div>
         </div>
 
+        {/* Title + Specs */}
         <div>
-          <div className="flex items-center gap-2 mb-2">
+          <div className="flex items-center gap-2 mb-2 flex-wrap">
+            {product.badge && <Badge className="bg-accent text-accent-foreground font-bold uppercase">{product.badge}</Badge>}
             {seller?.verified && <Badge className="bg-success text-success-foreground"><ShieldCheck className="h-3 w-3 mr-1" />Verified Seller</Badge>}
             {product.inStock ? <Badge variant="outline" className="border-success text-success">In Stock</Badge> : <Badge variant="destructive">Out of Stock</Badge>}
           </div>
-          <h1 className="text-2xl md:text-3xl font-bold mb-2">{product.name}</h1>
-          <div className="flex items-center gap-3 text-sm text-muted-foreground mb-4">
-            <span className="flex items-center gap-1"><Star className="h-4 w-4 fill-accent text-accent" />{product.rating} ({product.reviews} reviews)</span>
-            <span>•</span>
+          <h1 className="text-2xl md:text-3xl font-bold mb-2 leading-tight">{product.name}</h1>
+          <div className="flex items-center gap-4 text-sm text-muted-foreground mb-4 flex-wrap">
+            <StarRating value={product.rating} count={product.reviews} size="md" />
             <span className="flex items-center gap-1"><MapPin className="h-4 w-4" />{product.location}</span>
+            <span className="flex items-center gap-1"><Building2 className="h-4 w-4" />Brand: <span className="text-foreground font-semibold">{product.brand}</span></span>
           </div>
 
-          <div className="bg-muted/50 rounded-lg p-5 mb-5">
-            <div className="text-xs text-muted-foreground uppercase tracking-wider">Approx Price</div>
-            <div className="text-3xl font-bold mt-1">₹{product.price.toLocaleString("en-IN")} <span className="text-base font-normal text-muted-foreground">/ {product.unit}</span></div>
-            <div className="text-xs text-muted-foreground mt-1">Minimum Order Quantity: {product.moq} {product.unit}</div>
+          <div className="bg-gradient-to-r from-primary/5 to-accent/5 border border-primary/10 rounded-lg p-5 mb-5">
+            <div className="text-xs text-muted-foreground uppercase tracking-wider font-bold">Approx Price</div>
+            <div className="text-3xl font-extrabold mt-1 text-primary">
+              ₹{product.price.toLocaleString("en-IN")}
+              <span className="text-base font-normal text-muted-foreground"> / {product.unit}</span>
+            </div>
+            <div className="text-xs text-muted-foreground mt-1">
+              Minimum Order Quantity: <span className="font-semibold text-foreground">{product.moq} {product.unit}</span>
+            </div>
           </div>
 
-          <h3 className="font-semibold mb-2">Product Description</h3>
+          <h3 className="font-bold mb-2 text-base">Product Description</h3>
           <p className="text-sm text-muted-foreground leading-relaxed mb-5">{product.description}</p>
 
-          <h3 className="font-semibold mb-2">Key Features</h3>
-          <ul className="space-y-1.5 text-sm">
-            {["ISO 9001 certified manufacturing", "Customisation available on bulk orders", "Pan-India delivery in 7–14 days", "Comprehensive warranty"].map((f) => (
-              <li key={f} className="flex items-start gap-2"><CheckCircle2 className="h-4 w-4 text-success mt-0.5 shrink-0" />{f}</li>
+          {/* Specifications Table */}
+          <h3 className="font-bold mb-2 text-base flex items-center gap-2">
+            <FileCheck className="h-4 w-4 text-primary" /> Product Specifications
+          </h3>
+          <div className="border border-border rounded-lg overflow-hidden bg-card mb-5">
+            <table className="w-full text-sm">
+              <tbody>
+                {(product.specs || []).map((s, i) => (
+                  <tr key={s.name} className={i % 2 === 0 ? "bg-muted/30" : ""}>
+                    <td className="py-2.5 px-4 font-semibold text-foreground/80 w-2/5 border-r border-border">{s.name}</td>
+                    <td className="py-2.5 px-4 text-foreground">{s.value}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <h3 className="font-bold mb-2 text-base">Key Features</h3>
+          <ul className="grid sm:grid-cols-2 gap-1.5 text-sm">
+            {[
+              "ISO 9001:2015 certified manufacturing",
+              "Customisation available on bulk orders",
+              "Pan-India delivery in 7–14 days",
+              "Comprehensive warranty support",
+              "Dedicated account manager",
+              "Sample available before bulk order",
+            ].map((f) => (
+              <li key={f} className="flex items-start gap-2">
+                <CheckCircle2 className="h-4 w-4 text-success mt-0.5 shrink-0" />{f}
+              </li>
             ))}
           </ul>
         </div>
 
-        <aside className="lg:sticky lg:top-20 h-fit space-y-4">
+        {/* Sidebar: Seller + CTAs */}
+        <aside className="lg:sticky lg:top-32 h-fit space-y-4">
           {seller && (
-            <div className="bg-card border border-border rounded-lg p-5">
+            <div className="bg-card border border-border rounded-lg p-5 shadow-sm">
               <Link to={`/sellers/${seller.id}`} className="flex items-center gap-3 group">
-                <img src={seller.logo} alt={seller.name} className="w-12 h-12 rounded-full object-cover" />
+                <ImageWithFallback src={seller.logo} alt={seller.name} seed={seller.id} className="w-14 h-14 rounded-full object-cover ring-2 ring-primary/10" />
                 <div className="min-w-0">
-                  <div className="font-semibold group-hover:text-primary truncate">{seller.name}</div>
-                  <div className="text-xs text-muted-foreground">{seller.location}</div>
+                  <div className="font-bold group-hover:text-primary truncate flex items-center gap-1.5">
+                    {seller.name}
+                    {seller.verified && <ShieldCheck className="h-4 w-4 text-success shrink-0" />}
+                  </div>
+                  <div className="text-xs text-muted-foreground flex items-center gap-1"><MapPin className="h-3 w-3" />{seller.location}</div>
                 </div>
               </Link>
               <div className="grid grid-cols-3 gap-2 mt-4 text-center text-xs">
-                <div><div className="font-semibold text-sm">{seller.yearsActive}y</div><div className="text-muted-foreground">Active</div></div>
-                <div><div className="font-semibold text-sm">{seller.rating}★</div><div className="text-muted-foreground">Rating</div></div>
-                <div><div className="font-semibold text-sm">{seller.responseRate}%</div><div className="text-muted-foreground">Response</div></div>
+                <div className="bg-muted/40 rounded p-2"><div className="font-bold text-sm">{seller.yearsActive}+</div><div className="text-muted-foreground text-[10px]">Years</div></div>
+                <div className="bg-muted/40 rounded p-2"><div className="font-bold text-sm">{seller.rating}★</div><div className="text-muted-foreground text-[10px]">Rating</div></div>
+                <div className="bg-muted/40 rounded p-2"><div className="font-bold text-sm">{seller.responseRate}%</div><div className="text-muted-foreground text-[10px]">Response</div></div>
               </div>
+              <p className="text-xs text-muted-foreground mt-3 line-clamp-3">{seller.about}</p>
             </div>
           )}
-          <div className="bg-card border border-border rounded-lg p-5 space-y-2">
-            <Button onClick={() => setLeadOpen(true)} className="w-full bg-accent text-accent-foreground hover:bg-accent/90 font-semibold">
+
+          <div className="bg-card border border-border rounded-lg p-5 space-y-2 shadow-sm">
+            <Button onClick={() => setLeadOpen(true)} size="lg" className="w-full bg-accent text-accent-foreground hover:bg-accent/90 font-bold shadow-md">
               Get Best Price
             </Button>
-            <Button variant="outline" className="w-full" asChild>
-              <Link to="/chat"><MessageSquare className="h-4 w-4 mr-2" />Contact Seller</Link>
+            <Button size="lg" variant="outline" className="w-full font-semibold" onClick={() => setLeadOpen(true)}>
+              <MessageSquare className="h-4 w-4 mr-2" />Send Inquiry
             </Button>
-            <Button variant="ghost" className="w-full"><Phone className="h-4 w-4 mr-2" />View Number</Button>
+            <Button size="lg" variant="ghost" className="w-full font-semibold">
+              <Phone className="h-4 w-4 mr-2" />View Number
+            </Button>
+            <div className="text-[11px] text-muted-foreground text-center pt-2 border-t flex items-center justify-center gap-1">
+              <Clock className="h-3 w-3" /> Responds within 2 hours
+            </div>
           </div>
         </aside>
       </div>
+
+      {/* Reviews Section */}
+      <div className="container-page mt-2">
+        <div className="bg-card border border-border rounded-lg p-6 shadow-sm">
+          <div className="flex items-center justify-between mb-5 flex-wrap gap-3">
+            <div>
+              <h2 className="text-xl font-bold">Buyer Reviews & Ratings</h2>
+              <p className="text-sm text-muted-foreground mt-0.5">Real feedback from verified GoMart buyers</p>
+            </div>
+            <div className="flex items-center gap-4 bg-muted/40 px-4 py-2 rounded-lg">
+              <div className="text-center">
+                <div className="text-3xl font-extrabold text-primary leading-none">{product.rating.toFixed(1)}</div>
+                <div className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider mt-1">out of 5</div>
+              </div>
+              <div>
+                <StarRating value={product.rating} size="md" />
+                <div className="text-xs text-muted-foreground mt-1">Based on {product.reviews} reviews</div>
+              </div>
+            </div>
+          </div>
+
+          {reviews.length === 0 ? (
+            <div className="text-sm text-muted-foreground py-6 text-center">No reviews yet.</div>
+          ) : (
+            <div className="grid md:grid-cols-2 gap-4">
+              {reviews.map((r) => (
+                <div key={r.id} className="border border-border rounded-lg p-4 bg-muted/20 hover:bg-muted/40 transition-colors">
+                  <div className="flex items-start justify-between mb-2">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-9 h-9 rounded-full bg-primary text-primary-foreground grid place-items-center font-bold text-sm">
+                        {r.user[0]}
+                      </div>
+                      <div>
+                        <div className="font-semibold text-sm leading-tight">{r.user}</div>
+                        <div className="text-[11px] text-muted-foreground">{r.company}</div>
+                      </div>
+                    </div>
+                    <div className="text-[11px] text-muted-foreground">{r.date}</div>
+                  </div>
+                  <StarRating value={r.rating} size="xs" />
+                  <p className="text-sm text-foreground/80 mt-2 leading-relaxed">{r.comment}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Similar Products */}
+      {similar.length > 0 && (
+        <div className="container-page mt-6">
+          <div className="flex items-end justify-between mb-3">
+            <div>
+              <h2 className="text-xl font-bold">Similar Products</h2>
+              <p className="text-sm text-muted-foreground mt-0.5">Other products in this category</p>
+            </div>
+            <Link to={`/products?category=${product.categoryId}`} className="text-sm text-primary hover:underline font-semibold">View all →</Link>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+            {similar.map((p) => <ProductCard key={p.id} product={p} onContact={() => setLeadOpen(true)} />)}
+          </div>
+        </div>
+      )}
+
+      {/* Recently Viewed */}
+      {recent.length > 0 && (
+        <div className="container-page mt-6">
+          <div className="flex items-end justify-between mb-3">
+            <h2 className="text-xl font-bold">🕒 Recently Viewed</h2>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+            {recent.map((p) => <ProductCard key={p.id} product={p} />)}
+          </div>
+        </div>
+      )}
 
       <LeadModal product={product} open={leadOpen} onClose={() => setLeadOpen(false)} />
     </div>

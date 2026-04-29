@@ -237,7 +237,7 @@ export const Navbar = () => {
                       onClick={() => setCatMenuOpen(false)}
                       className={`flex items-center gap-3 p-2 rounded hover:bg-muted transition-colors group ${activeCat === c.id ? "bg-accent/10" : ""}`}
                     >
-                      <ImageWithFallback src={c.image} alt={c.name} seed={`cat-${c.id}`} className="w-10 h-10 rounded object-cover shrink-0" />
+                      <ImageWithFallback src={c.image} alt={c.name} seed={`cat-${c.id}`} category={c.id} className="w-10 h-10 rounded object-cover shrink-0" />
                       <div className="min-w-0">
                         <div className={`text-[13px] font-semibold truncate group-hover:text-primary ${activeCat === c.id ? "text-primary" : ""}`}>{c.name}</div>
                         <div className="text-[11px] text-muted-foreground">{c.count.toLocaleString()} products</div>

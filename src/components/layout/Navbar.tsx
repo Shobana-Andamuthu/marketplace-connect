@@ -215,18 +215,60 @@ export const Navbar = () => {
         </div>
       </div>
       
-      {/* Secondary Header (Sub-Navbar) */}
-      <div className="hidden md:block bg-background text-foreground border-b shadow-sm w-full">
-        <div className="container-page flex items-center h-10 gap-6 text-sm font-medium">
-          <Link to="/products" className="hover:text-accent font-semibold flex items-center gap-1.5"><Menu className="h-4 w-4"/> All Categories</Link>
-          <div className="w-px h-4 bg-border"></div>
-          <Link to="/products" className="hover:text-accent">Building & Construction</Link>
-          <Link to="/products" className="hover:text-accent">Industrial Machinery</Link>
-          <Link to="/products" className="hover:text-accent">Electronics & Electrical</Link>
-          <Link to="/products" className="hover:text-accent hidden lg:block">Apparel & Garments</Link>
+      {/* Secondary Header — Dynamic categories */}
+      <div className="hidden md:block bg-background text-foreground border-b shadow-sm w-full relative">
+        <div className="container-page flex items-center h-11 gap-1 text-sm font-medium">
+          {/* All Categories trigger */}
+          <div ref={catMenuRef} className="relative">
+            <button
+              onClick={() => setCatMenuOpen((v) => !v)}
+              className={`h-11 px-3 flex items-center gap-1.5 font-bold border-b-2 transition-colors ${catMenuOpen ? "border-accent text-accent" : "border-transparent hover:text-accent"}`}
+            >
+              <Menu className="h-4 w-4" /> All Categories <ChevronDown className={`h-3.5 w-3.5 transition-transform ${catMenuOpen ? "rotate-180" : ""}`} />
+            </button>
+
+            {catMenuOpen && (
+              <div className="absolute left-0 top-full z-50 w-[720px] max-w-[92vw] bg-card border border-border shadow-2xl rounded-b-lg p-4 animate-fade-in">
+                <div className="grid grid-cols-3 gap-2">
+                  {cats.map((c) => (
+                    <Link
+                      key={c.id}
+                      to={`/products?category=${c.id}`}
+                      onClick={() => setCatMenuOpen(false)}
+                      className={`flex items-center gap-3 p-2 rounded hover:bg-muted transition-colors group ${activeCat === c.id ? "bg-accent/10" : ""}`}
+                    >
+                      <ImageWithFallback src={c.image} alt={c.name} seed={`cat-${c.id}`} className="w-10 h-10 rounded object-cover shrink-0" />
+                      <div className="min-w-0">
+                        <div className={`text-[13px] font-semibold truncate group-hover:text-primary ${activeCat === c.id ? "text-primary" : ""}`}>{c.name}</div>
+                        <div className="text-[11px] text-muted-foreground">{c.count.toLocaleString()} products</div>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+                <div className="mt-3 pt-3 border-t flex items-center justify-between text-xs">
+                  <span className="text-muted-foreground">Browse {cats.length}+ industries on GoMart</span>
+                  <Link to="/products" onClick={() => setCatMenuOpen(false)} className="text-primary font-bold hover:underline">View all products →</Link>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="w-px h-4 bg-border mx-2"></div>
+
+          {/* Featured category quick links — driven by data */}
+          {cats.slice(0, 5).map((c) => (
+            <Link
+              key={c.id}
+              to={`/products?category=${c.id}`}
+              className={`px-2.5 h-11 flex items-center border-b-2 transition-colors text-[13px] ${activeCat === c.id ? "border-accent text-accent font-bold" : "border-transparent hover:text-accent text-foreground/80"}`}
+            >
+              {c.name}
+            </Link>
+          ))}
+
           <div className="ml-auto flex items-center gap-4 text-[13px]">
-            <Link to="/seller" className="hover:text-primary flex items-center gap-1.5"><Store className="h-4 w-4 text-muted-foreground"/> Ensure Your Brand presence on GoMart</Link>
-            <Link to="/info/contact" className="hover:text-primary">Help</Link>
+            <Link to="/sell-onboarding" className="hover:text-primary flex items-center gap-1.5 font-semibold"><Store className="h-4 w-4 text-accent"/> Sell on GoMart</Link>
+            <Link to="/contact" className="hover:text-primary">Help</Link>
           </div>
         </div>
       </div>

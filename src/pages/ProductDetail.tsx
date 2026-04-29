@@ -295,11 +295,69 @@ const ProductDetail = () => {
             </div>
           </div>
 
-          {reviews.length === 0 ? (
+          {/* Write a review with media upload */}
+          <form onSubmit={submitReview} className="border border-dashed border-border rounded-lg p-4 bg-muted/10 mb-6">
+            <div className="flex items-center justify-between flex-wrap gap-2 mb-3">
+              <h3 className="font-bold text-sm flex items-center gap-2"><Star className="h-4 w-4 text-warning" /> Write a Review</h3>
+              <div className="flex items-center gap-1">
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <button type="button" key={n} onClick={() => setDraftRating(n)} aria-label={`Rate ${n}`}>
+                    <Star className={`h-5 w-5 ${n <= draftRating ? "fill-warning text-warning" : "text-muted-foreground"}`} />
+                  </button>
+                ))}
+              </div>
+            </div>
+            <Textarea
+              value={draftComment}
+              onChange={(e) => setDraftComment(e.target.value)}
+              placeholder="Share your experience with this product…"
+              rows={3}
+              className="bg-card mb-3"
+            />
+            {draftMedia.length > 0 && (
+              <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 mb-3">
+                {draftMedia.map((m) => (
+                  <div key={m.id} className="relative aspect-square rounded-md overflow-hidden border border-border bg-muted group">
+                    {m.type === "image" ? (
+                      <img src={m.url} alt="upload" className="w-full h-full object-cover" />
+                    ) : (
+                      <video src={m.url} className="w-full h-full object-cover" muted />
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => removeDraftMedia(m.id)}
+                      className="absolute top-1 right-1 bg-black/70 text-white rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
+                      aria-label="Remove"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                    {m.type === "video" && (
+                      <div className="absolute bottom-1 left-1 bg-black/70 text-white rounded px-1.5 py-0.5 text-[9px] font-bold uppercase">Video</div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <div className="flex gap-2">
+                <label className="cursor-pointer inline-flex items-center gap-1.5 text-xs font-semibold border border-border rounded-md px-3 py-2 hover:bg-muted transition-colors">
+                  <ImagePlus className="h-4 w-4" /> Add Photos
+                  <input type="file" accept="image/*" multiple hidden onChange={(e) => handleMediaPick(e, "image")} />
+                </label>
+                <label className="cursor-pointer inline-flex items-center gap-1.5 text-xs font-semibold border border-border rounded-md px-3 py-2 hover:bg-muted transition-colors">
+                  <Video className="h-4 w-4" /> Add Video
+                  <input type="file" accept="video/*" multiple hidden onChange={(e) => handleMediaPick(e, "video")} />
+                </label>
+              </div>
+              <Button type="submit" className="bg-accent text-accent-foreground hover:bg-accent/90 font-semibold">Post Review</Button>
+            </div>
+          </form>
+
+          {reviews.length === 0 && userReviews.length === 0 ? (
             <div className="text-sm text-muted-foreground py-6 text-center">No reviews yet.</div>
           ) : (
             <div className="grid md:grid-cols-2 gap-4">
-              {reviews.map((r) => (
+              {[...userReviews.map((r) => ({ ...r })), ...reviews.map((r) => ({ ...r, media: [] as ReviewMedia[] }))].map((r) => (
                 <div key={r.id} className="border border-border rounded-lg p-4 bg-muted/20 hover:bg-muted/40 transition-colors">
                   <div className="flex items-start justify-between mb-2">
                     <div className="flex items-center gap-2.5">
@@ -307,7 +365,10 @@ const ProductDetail = () => {
                         {r.user[0]}
                       </div>
                       <div>
-                        <div className="font-semibold text-sm leading-tight">{r.user}</div>
+                        <div className="font-semibold text-sm leading-tight flex items-center gap-1.5">
+                          {r.user}
+                          {r.user === "You" && <Badge className="bg-success text-success-foreground text-[9px] px-1.5 py-0">NEW</Badge>}
+                        </div>
                         <div className="text-[11px] text-muted-foreground">{r.company}</div>
                       </div>
                     </div>
@@ -315,6 +376,24 @@ const ProductDetail = () => {
                   </div>
                   <StarRating value={r.rating} size="xs" />
                   <p className="text-sm text-foreground/80 mt-2 leading-relaxed">{r.comment}</p>
+                  {r.media && r.media.length > 0 && (
+                    <div className="grid grid-cols-4 gap-1.5 mt-3">
+                      {r.media.map((m) => (
+                        <a key={m.id} href={m.url} target="_blank" rel="noreferrer" className="relative aspect-square rounded-md overflow-hidden border border-border bg-muted block">
+                          {m.type === "image" ? (
+                            <img src={m.url} alt="review media" className="w-full h-full object-cover hover:scale-105 transition-transform" loading="lazy" />
+                          ) : (
+                            <>
+                              <video src={m.url} className="w-full h-full object-cover" muted />
+                              <div className="absolute inset-0 grid place-items-center bg-black/30">
+                                <Video className="h-5 w-5 text-white drop-shadow" />
+                              </div>
+                            </>
+                          )}
+                        </a>
+                      ))}
+                    </div>
+                  )}
                 </div>
               ))}
             </div>

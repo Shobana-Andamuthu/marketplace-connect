@@ -67,30 +67,34 @@ const Home = () => {
             </Link>
           </div>
 
-          {/* Center: Banner Slider */}
-          <div className="relative rounded-lg overflow-hidden h-[250px] md:h-[420px] shadow-sm">
-            <img src={bannerIndustrial} alt="B2B Marketplace" className="w-full h-full object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/50 to-transparent p-8 md:p-12 flex flex-col justify-center text-white">
-              <span className="inline-flex items-center gap-1.5 bg-white/10 backdrop-blur w-fit px-3 py-1.5 rounded-full text-[10px] sm:text-xs font-bold mb-4">
+          {/* Center: Premium Hero Banner */}
+          <div className="relative rounded-lg overflow-hidden h-[250px] md:h-[420px] shadow-md group">
+            <img src={hero} alt="GoMart B2B Marketplace" className="w-full h-full object-cover scale-105 group-hover:scale-110 transition-transform duration-[3000ms]" />
+            {/* Multi-layer gradient overlay for premium feel */}
+            <div className="absolute inset-0 bg-gradient-to-r from-primary/95 via-primary/70 to-primary/20" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+            <div className="absolute inset-0 p-6 md:p-12 flex flex-col justify-center text-white">
+              <span className="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur-sm w-fit px-3 py-1.5 rounded-full text-[10px] sm:text-xs font-bold mb-4 border border-white/20">
                 <ShieldCheck className="h-4 w-4 text-accent" /> India's Trusted B2B Marketplace
               </span>
-              <h1 className="text-3xl md:text-5xl font-extrabold leading-[1.1] mb-3">
+              <h1 className="text-3xl md:text-5xl font-extrabold leading-[1.1] mb-3 drop-shadow-lg">
                 Source smarter on <span className="text-accent">GoMart</span>
               </h1>
-              <p className="text-white/80 font-medium mb-8 max-w-md hidden sm:block">
+              <p className="text-white/90 font-medium mb-6 max-w-md hidden sm:block text-base md:text-lg">
                 Connect with 50,000+ verified manufacturers, wholesalers & exporters across India.
               </p>
-              
-              {/* Only show search on mobile since Desktop has heavy navbar search now */}
-              <form onSubmit={submitSearch} className="lg:hidden bg-card text-foreground rounded-xl p-1.5 flex items-center shadow-lg w-full max-w-lg mb-6">
+
+              {/* Mobile-only inline search */}
+              <form onSubmit={submitSearch} className="lg:hidden bg-card text-foreground rounded-xl p-1.5 flex items-center shadow-2xl w-full max-w-lg mb-6">
                 <Search className="h-5 w-5 text-muted-foreground ml-3 shrink-0" />
                 <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search products..." className="border-0 focus-visible:ring-0 bg-transparent h-10 px-2 text-base" />
                 <Button type="submit" className="h-10 px-5 bg-accent text-accent-foreground font-bold rounded-lg shrink-0">Search</Button>
               </form>
 
-              <div className="flex gap-3 text-center max-w-sm mt-auto">
-                <div className="bg-background/10 backdrop-blur rounded p-2 flex-1 border border-white/10"><div className="font-extrabold text-xl text-accent">50K+</div><div className="text-[10px] uppercase font-semibold">Suppliers</div></div>
-                <div className="bg-background/10 backdrop-blur rounded p-2 flex-1 border border-white/10"><div className="font-extrabold text-xl text-accent">1M+</div><div className="text-[10px] uppercase font-semibold">Products</div></div>
+              <div className="flex gap-3 text-center max-w-md mt-auto">
+                <div className="bg-white/10 backdrop-blur-sm rounded-md p-2.5 flex-1 border border-white/20"><div className="font-extrabold text-xl text-accent">50K+</div><div className="text-[10px] uppercase font-semibold tracking-wider">Suppliers</div></div>
+                <div className="bg-white/10 backdrop-blur-sm rounded-md p-2.5 flex-1 border border-white/20"><div className="font-extrabold text-xl text-accent">1M+</div><div className="text-[10px] uppercase font-semibold tracking-wider">Products</div></div>
+                <div className="bg-white/10 backdrop-blur-sm rounded-md p-2.5 flex-1 border border-white/20"><div className="font-extrabold text-xl text-accent">2L+</div><div className="text-[10px] uppercase font-semibold tracking-wider">Buyers</div></div>
               </div>
             </div>
           </div>

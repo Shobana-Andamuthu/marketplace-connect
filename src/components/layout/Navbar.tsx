@@ -56,7 +56,9 @@ export const Navbar = () => {
 
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false);
+      const t = e.target as Node;
+      if (wrapRef.current && !wrapRef.current.contains(t)) setOpen(false);
+      if (catMenuRef.current && !catMenuRef.current.contains(t)) setCatMenuOpen(false);
     };
     window.addEventListener("click", onClick);
     return () => window.removeEventListener("click", onClick);

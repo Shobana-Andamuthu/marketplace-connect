@@ -129,7 +129,7 @@ export const Navbar = () => {
                   onClick={() => setOpen(false)}
                   className="flex items-center gap-3 px-3 py-2.5 hover:bg-muted transition-colors border-b border-border/50 last:border-b-0"
                 >
-                  <ImageWithFallback src={p.image} alt={p.name} seed={p.id} className="w-12 h-12 rounded object-cover" />
+                  <ImageWithFallback src={p.image} alt={p.name} seed={p.id} category={p.categoryId} className="w-12 h-12 rounded object-cover" />
                   <div className="min-w-0">
                     <div className="text-sm font-semibold truncate text-foreground">{p.name}</div>
                     <div className="text-xs text-muted-foreground">{p.location} • <span className="font-bold text-foreground">₹{p.price.toLocaleString("en-IN")}</span></div>

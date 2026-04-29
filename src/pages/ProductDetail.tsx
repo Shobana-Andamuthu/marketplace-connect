@@ -10,9 +10,17 @@ import { LeadModal } from "@/components/LeadModal";
 import { ProductCard } from "@/components/ProductCard";
 import { StarRating } from "@/components/StarRating";
 import { ImageWithFallback } from "@/components/ImageWithFallback";
+import { Textarea } from "@/components/ui/textarea";
+import { toast } from "@/hooks/use-toast";
 import {
   CheckCircle2, MapPin, MessageSquare, Phone, ShieldCheck, Award, Clock, Truck, FileCheck, Building2,
+  ImagePlus, Video, X, Star,
 } from "lucide-react";
+
+type ReviewMedia = { id: string; url: string; type: "image" | "video" };
+type UserReview = {
+  id: string; user: string; company?: string; rating: number; date: string; comment: string; media: ReviewMedia[];
+};
 
 const RECENT_KEY = "gomart_recent_products";
 const recentlyViewed = (): string[] => {

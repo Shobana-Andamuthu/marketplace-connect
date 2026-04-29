@@ -33,10 +33,10 @@ const Home = () => {
       .finally(() => setLoading(false));
   }, []);
 
-  const trending = useMemo(() => products.filter((p) => p.badge === "Trending" || p.badge === "Bestseller").concat(products).slice(0, 12), [products]);
+  const trending = useMemo(() => Array.from(new Set([...products.filter((p) => p.badge === "Trending" || p.badge === "Bestseller"), ...products])).slice(0, 12), [products]);
   const recommended = useMemo(() => [...products].sort((a, b) => b.rating - a.rating).slice(0, 12), [products]);
   const recent = useMemo(() => [...products].reverse().slice(0, 12), [products]);
-  const hotDeals = useMemo(() => products.filter((p) => p.badge === "Hot Deal").concat(products).slice(0, 12), [products]);
+  const hotDeals = useMemo(() => Array.from(new Set([...products.filter((p) => p.badge === "Hot Deal"), ...products])).slice(0, 12), [products]);
 
   const submitSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -70,7 +70,7 @@ const Home = () => {
           {/* Center: Banner Slider */}
           <div className="relative rounded-lg overflow-hidden h-[250px] md:h-[420px] shadow-sm">
             <img src={bannerIndustrial} alt="B2B Marketplace" className="w-full h-full object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-r from-primary/95 via-primary/80 to-transparent p-8 md:p-12 flex flex-col justify-center text-primary-foreground">
+            <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/50 to-transparent p-8 md:p-12 flex flex-col justify-center text-white">
               <span className="inline-flex items-center gap-1.5 bg-white/10 backdrop-blur w-fit px-3 py-1.5 rounded-full text-[10px] sm:text-xs font-bold mb-4">
                 <ShieldCheck className="h-4 w-4 text-accent" /> India's Trusted B2B Marketplace
               </span>

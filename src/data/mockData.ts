@@ -244,3 +244,151 @@ export const users: User[] = [
 ];
 
 export const locations = ["Mumbai", "Bengaluru", "Surat", "Delhi", "Chennai", "Pune", "Ahmedabad", "Hyderabad", "Indore", "Ludhiana", "Jaipur", "Kolkata"];
+
+// ---- Auto-enrich every product with gallery, brand, specs and dummy reviews ----
+const galleryPool = [
+  "photo-1581091226825-a6a2a5aee158",
+  "photo-1565043666747-69f6646db940",
+  "photo-1504917595217-d4dc5ebe6122",
+  "photo-1518770660439-4636190af475",
+  "photo-1519389950473-47ba0277781c",
+  "photo-1581094794329-c8112a89af12",
+  "photo-1567789884554-0b844b597180",
+  "photo-1504148455328-c376907d081c",
+];
+
+const brandsPool = ["Bharat Industries", "ShaktiPro", "Krishna Mills", "Annapurna", "MediCare", "GoldStar", "Indus Tech", "Maharaja"];
+const reviewerNames = [
+  ["Rohit Sharma", "Sharma Traders"],
+  ["Priya Patel", "Patel Exports"],
+  ["Amit Verma", "Verma & Sons"],
+  ["Sneha Iyer", "IoTronics Pvt Ltd"],
+  ["Vikram Joshi", "Joshi Foods"],
+  ["Meera Nair", "Nair Boutique"],
+  ["Sandeep Kumar", "SK Engineering"],
+];
+
+const reviewComments = [
+  "Excellent quality and on-time delivery. Will order again for our next project.",
+  "Good product, packaging could be better but overall value for money.",
+  "Premium build quality, exactly as described. Supplier was very responsive.",
+  "Bulk pricing is unbeatable. Used for our retail outlet — customers love it.",
+  "Slight delay in shipping but the product met all our specs. Recommended.",
+  "Top-notch finish. Already placed a repeat order for our Pune branch.",
+];
+
+const baseSpecs = (p: Product): Spec[] => {
+  const cat = p.categoryId;
+  const common: Spec[] = [
+    { name: "Brand", value: brandsPool[p.id.charCodeAt(1) % brandsPool.length] },
+    { name: "Country of Origin", value: "Made in India" },
+    { name: "Minimum Order", value: `${p.moq} ${p.unit}` },
+    { name: "Packaging Type", value: "Standard Carton" },
+    { name: "Delivery Time", value: "7-14 working days" },
+    { name: "Payment Terms", value: "30% Advance, balance on delivery" },
+  ];
+  const catSpecs: Record<string, Spec[]> = {
+    industrial: [
+      { name: "Material", value: "Cast Iron / MS" },
+      { name: "Power Supply", value: "415V, 3-phase, 50Hz" },
+      { name: "Warranty", value: "12 months on manufacturing defects" },
+      { name: "Certification", value: "ISO 9001:2015" },
+    ],
+    electronics: [
+      { name: "Operating Voltage", value: "12V – 24V DC" },
+      { name: "Operating Temperature", value: "-20°C to 70°C" },
+      { name: "Certification", value: "BIS, RoHS Compliant" },
+      { name: "Warranty", value: "24 months replacement" },
+    ],
+    apparel: [
+      { name: "Material", value: "100% Combed Cotton" },
+      { name: "Fabric Weight (GSM)", value: "180" },
+      { name: "Wash Care", value: "Machine wash cold" },
+      { name: "Available Sizes", value: "S, M, L, XL, XXL" },
+    ],
+    food: [
+      { name: "Shelf Life", value: "12 months" },
+      { name: "Certification", value: "FSSAI Certified" },
+      { name: "Storage", value: "Cool & dry place" },
+      { name: "Packaging Size", value: "25 / 50 kg PP bag" },
+    ],
+    medical: [
+      { name: "Certification", value: "CE, FDA, ISO 13485" },
+      { name: "Sterilization", value: "EtO sterilized" },
+      { name: "Shelf Life", value: "36 months" },
+      { name: "Single Use", value: "Yes" },
+    ],
+    agriculture: [
+      { name: "Engine Type", value: "Diesel, 3 cylinder" },
+      { name: "Warranty", value: "2 years / 2000 hours" },
+      { name: "Suitable For", value: "Small & medium farms" },
+      { name: "Service Network", value: "Pan India" },
+    ],
+    handicraft: [
+      { name: "Material", value: "Brass / Sheesham wood" },
+      { name: "Finish", value: "Hand polished" },
+      { name: "Customisation", value: "Available on bulk orders" },
+      { name: "Export Quality", value: "Yes" },
+    ],
+    automotive: [
+      { name: "Compatibility", value: "Universal — major Indian models" },
+      { name: "Material", value: "Premium Ceramic / Steel" },
+      { name: "Warranty", value: "12 months / 20,000 km" },
+      { name: "Certification", value: "OEM Approved" },
+    ],
+    building: [
+      { name: "Grade", value: "Fe-500D / OPC 53" },
+      { name: "Standard", value: "IS 1786 / IS 269" },
+      { name: "Application", value: "RCC, high-rise construction" },
+      { name: "Loading Type", value: "Truck Load (TL)" },
+    ],
+    packaging: [
+      { name: "Material", value: "5-ply Corrugated Kraft" },
+      { name: "Burst Strength", value: "18 kg/cm²" },
+      { name: "Customisation", value: "Printing available" },
+      { name: "Bundle Pack", value: "100 pcs" },
+    ],
+    furniture: [
+      { name: "Material", value: "Sheesham / Engineered Wood" },
+      { name: "Finish", value: "Honey / Walnut polish" },
+      { name: "Assembly", value: "Easy DIY assembly" },
+      { name: "Warranty", value: "24 months" },
+    ],
+    chemicals: [
+      { name: "Purity", value: "≥ 98%" },
+      { name: "Form", value: "Flakes / Granules" },
+      { name: "HSN Code", value: "28151200" },
+      { name: "MSDS", value: "Available on request" },
+    ],
+  };
+  return [...(catSpecs[cat] || []), ...common];
+};
+
+const buildReviews = (p: Product): Review[] => {
+  const count = Math.min(5, Math.max(3, p.reviews % 5 + 3));
+  return Array.from({ length: count }).map((_, i) => {
+    const idx = (p.id.charCodeAt(1) + i) % reviewerNames.length;
+    return {
+      id: `${p.id}-r${i}`,
+      user: reviewerNames[idx][0],
+      company: reviewerNames[idx][1],
+      rating: Math.max(3, Math.min(5, Math.round((p.rating + (i % 2 === 0 ? 0.2 : -0.3)) * 2) / 2)),
+      date: `2026-0${(i % 4) + 1}-1${i + 2}`,
+      comment: reviewComments[(p.id.charCodeAt(1) + i) % reviewComments.length],
+    };
+  });
+};
+
+const buildGallery = (p: Product): string[] => {
+  // Use the product's primary image first, then add 3 from pool seeded by id
+  const start = p.id.charCodeAt(1) % galleryPool.length;
+  const extra = [0, 1, 2, 3].map((k) => `https://images.unsplash.com/${galleryPool[(start + k) % galleryPool.length]}?auto=format&fit=crop&w=900&q=70`);
+  return [p.image, ...extra].slice(0, 5);
+};
+
+products.forEach((p) => {
+  if (!p.images) p.images = buildGallery(p);
+  if (!p.brand) p.brand = brandsPool[p.id.charCodeAt(1) % brandsPool.length];
+  if (!p.specs) p.specs = baseSpecs(p);
+  if (!p.reviewsList) p.reviewsList = buildReviews(p);
+});

@@ -20,6 +20,7 @@ export const Navbar = () => {
   const { user, logout } = useAuth();
   const { unread } = useNotifications();
   const nav = useNavigate();
+  const loc = useLocation();
   const [q, setQ] = useState("");
   const [suggest, setSuggest] = useState<Product[]>([]);
   const [open, setOpen] = useState(false);
@@ -28,7 +29,17 @@ export const Navbar = () => {
   const [reqOpen, setReqOpen] = useState(false);
   const [locValue, setLocValue] = useState("All India");
   const [loginRedirect, setLoginRedirect] = useState<string | undefined>(undefined);
+  const [cats, setCats] = useState<Category[]>([]);
+  const [catMenuOpen, setCatMenuOpen] = useState(false);
   const wrapRef = useRef<HTMLFormElement>(null);
+  const catMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => { CategoryService.list().then(setCats); }, []);
+
+  // Close dropdowns on route change
+  useEffect(() => { setCatMenuOpen(false); setOpen(false); }, [loc.pathname, loc.search]);
+
+  const activeCat = new URLSearchParams(loc.search).get("category") || "";
 
   const requireAuth = (redirect: string) => {
     if (user) { nav(redirect); return; }

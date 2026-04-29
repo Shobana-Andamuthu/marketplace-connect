@@ -92,6 +92,7 @@ const ProductDetail = () => {
               src={gallery[activeImg]}
               alt={product.name}
               seed={`${product.id}-${activeImg}`}
+              category={product.categoryId}
               className="w-full aspect-square object-cover"
             />
           </div>
@@ -102,7 +103,7 @@ const ProductDetail = () => {
                 onClick={() => setActiveImg(i)}
                 className={`aspect-square rounded-md border-2 overflow-hidden bg-muted transition-all ${activeImg === i ? "border-accent shadow-md" : "border-border opacity-70 hover:opacity-100 hover:border-primary"}`}
               >
-                <ImageWithFallback src={g} alt={`thumb-${i}`} seed={`${product.id}-thumb-${i}`} className="w-full h-full object-cover" />
+                <ImageWithFallback src={g} alt={`${product.name} view ${i + 1}`} seed={`${product.id}-thumb-${i}`} category={product.categoryId} className="w-full h-full object-cover" />
               </button>
             ))}
           </div>

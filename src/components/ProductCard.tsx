@@ -24,6 +24,7 @@ export const ProductCard = ({ product, onContact }: { product: Product; onContac
           src={product.image}
           alt={product.name}
           seed={product.id}
+          category={product.categoryId}
           className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
         />
         {product.badge && (

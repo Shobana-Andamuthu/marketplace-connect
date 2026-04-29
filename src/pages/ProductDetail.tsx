@@ -10,9 +10,17 @@ import { LeadModal } from "@/components/LeadModal";
 import { ProductCard } from "@/components/ProductCard";
 import { StarRating } from "@/components/StarRating";
 import { ImageWithFallback } from "@/components/ImageWithFallback";
+import { Textarea } from "@/components/ui/textarea";
+import { toast } from "@/hooks/use-toast";
 import {
   CheckCircle2, MapPin, MessageSquare, Phone, ShieldCheck, Award, Clock, Truck, FileCheck, Building2,
+  ImagePlus, Video, X, Star,
 } from "lucide-react";
+
+type ReviewMedia = { id: string; url: string; type: "image" | "video" };
+type UserReview = {
+  id: string; user: string; company?: string; rating: number; date: string; comment: string; media: ReviewMedia[];
+};
 
 const RECENT_KEY = "gomart_recent_products";
 const recentlyViewed = (): string[] => {
@@ -33,6 +41,45 @@ const ProductDetail = () => {
   const [loading, setLoading] = useState(true);
   const [leadOpen, setLeadOpen] = useState(false);
   const [activeImg, setActiveImg] = useState(0);
+
+  // ---- User-submitted reviews with media ----
+  const [userReviews, setUserReviews] = useState<UserReview[]>([]);
+  const [draftRating, setDraftRating] = useState(5);
+  const [draftComment, setDraftComment] = useState("");
+  const [draftMedia, setDraftMedia] = useState<ReviewMedia[]>([]);
+
+  const handleMediaPick = (e: React.ChangeEvent<HTMLInputElement>, type: "image" | "video") => {
+    const files = Array.from(e.target.files || []);
+    const max = type === "image" ? 5 : 2;
+    const next: ReviewMedia[] = [];
+    for (const f of files.slice(0, max)) {
+      next.push({ id: `${Date.now()}-${Math.random()}`, url: URL.createObjectURL(f), type });
+    }
+    setDraftMedia((cur) => [...cur, ...next].slice(0, 6));
+    e.target.value = "";
+  };
+  const removeDraftMedia = (mid: string) => setDraftMedia((cur) => cur.filter((m) => m.id !== mid));
+
+  const submitReview = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!draftComment.trim()) {
+      toast({ title: "Please add a comment", variant: "destructive" });
+      return;
+    }
+    setUserReviews((cur) => [{
+      id: `u-${Date.now()}`,
+      user: "You",
+      company: "Verified Buyer",
+      rating: draftRating,
+      date: new Date().toISOString().slice(0, 10),
+      comment: draftComment.trim(),
+      media: draftMedia,
+    }, ...cur]);
+    setDraftComment("");
+    setDraftRating(5);
+    setDraftMedia([]);
+    toast({ title: "Review posted", description: "Thanks for sharing your feedback!" });
+  };
 
   useEffect(() => {
     if (!id) return;
@@ -92,6 +139,7 @@ const ProductDetail = () => {
               src={gallery[activeImg]}
               alt={product.name}
               seed={`${product.id}-${activeImg}`}
+              category={product.categoryId}
               className="w-full aspect-square object-cover"
             />
           </div>
@@ -102,7 +150,7 @@ const ProductDetail = () => {
                 onClick={() => setActiveImg(i)}
                 className={`aspect-square rounded-md border-2 overflow-hidden bg-muted transition-all ${activeImg === i ? "border-accent shadow-md" : "border-border opacity-70 hover:opacity-100 hover:border-primary"}`}
               >
-                <ImageWithFallback src={g} alt={`thumb-${i}`} seed={`${product.id}-thumb-${i}`} className="w-full h-full object-cover" />
+                <ImageWithFallback src={g} alt={`${product.name} view ${i + 1}`} seed={`${product.id}-thumb-${i}`} category={product.categoryId} className="w-full h-full object-cover" />
               </button>
             ))}
           </div>
@@ -247,11 +295,69 @@ const ProductDetail = () => {
             </div>
           </div>
 
-          {reviews.length === 0 ? (
+          {/* Write a review with media upload */}
+          <form onSubmit={submitReview} className="border border-dashed border-border rounded-lg p-4 bg-muted/10 mb-6">
+            <div className="flex items-center justify-between flex-wrap gap-2 mb-3">
+              <h3 className="font-bold text-sm flex items-center gap-2"><Star className="h-4 w-4 text-warning" /> Write a Review</h3>
+              <div className="flex items-center gap-1">
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <button type="button" key={n} onClick={() => setDraftRating(n)} aria-label={`Rate ${n}`}>
+                    <Star className={`h-5 w-5 ${n <= draftRating ? "fill-warning text-warning" : "text-muted-foreground"}`} />
+                  </button>
+                ))}
+              </div>
+            </div>
+            <Textarea
+              value={draftComment}
+              onChange={(e) => setDraftComment(e.target.value)}
+              placeholder="Share your experience with this product…"
+              rows={3}
+              className="bg-card mb-3"
+            />
+            {draftMedia.length > 0 && (
+              <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 mb-3">
+                {draftMedia.map((m) => (
+                  <div key={m.id} className="relative aspect-square rounded-md overflow-hidden border border-border bg-muted group">
+                    {m.type === "image" ? (
+                      <img src={m.url} alt="upload" className="w-full h-full object-cover" />
+                    ) : (
+                      <video src={m.url} className="w-full h-full object-cover" muted />
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => removeDraftMedia(m.id)}
+                      className="absolute top-1 right-1 bg-black/70 text-white rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
+                      aria-label="Remove"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                    {m.type === "video" && (
+                      <div className="absolute bottom-1 left-1 bg-black/70 text-white rounded px-1.5 py-0.5 text-[9px] font-bold uppercase">Video</div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <div className="flex gap-2">
+                <label className="cursor-pointer inline-flex items-center gap-1.5 text-xs font-semibold border border-border rounded-md px-3 py-2 hover:bg-muted transition-colors">
+                  <ImagePlus className="h-4 w-4" /> Add Photos
+                  <input type="file" accept="image/*" multiple hidden onChange={(e) => handleMediaPick(e, "image")} />
+                </label>
+                <label className="cursor-pointer inline-flex items-center gap-1.5 text-xs font-semibold border border-border rounded-md px-3 py-2 hover:bg-muted transition-colors">
+                  <Video className="h-4 w-4" /> Add Video
+                  <input type="file" accept="video/*" multiple hidden onChange={(e) => handleMediaPick(e, "video")} />
+                </label>
+              </div>
+              <Button type="submit" className="bg-accent text-accent-foreground hover:bg-accent/90 font-semibold">Post Review</Button>
+            </div>
+          </form>
+
+          {reviews.length === 0 && userReviews.length === 0 ? (
             <div className="text-sm text-muted-foreground py-6 text-center">No reviews yet.</div>
           ) : (
             <div className="grid md:grid-cols-2 gap-4">
-              {reviews.map((r) => (
+              {[...userReviews.map((r) => ({ ...r })), ...reviews.map((r) => ({ ...r, media: [] as ReviewMedia[] }))].map((r) => (
                 <div key={r.id} className="border border-border rounded-lg p-4 bg-muted/20 hover:bg-muted/40 transition-colors">
                   <div className="flex items-start justify-between mb-2">
                     <div className="flex items-center gap-2.5">
@@ -259,7 +365,10 @@ const ProductDetail = () => {
                         {r.user[0]}
                       </div>
                       <div>
-                        <div className="font-semibold text-sm leading-tight">{r.user}</div>
+                        <div className="font-semibold text-sm leading-tight flex items-center gap-1.5">
+                          {r.user}
+                          {r.user === "You" && <Badge className="bg-success text-success-foreground text-[9px] px-1.5 py-0">NEW</Badge>}
+                        </div>
                         <div className="text-[11px] text-muted-foreground">{r.company}</div>
                       </div>
                     </div>
@@ -267,6 +376,24 @@ const ProductDetail = () => {
                   </div>
                   <StarRating value={r.rating} size="xs" />
                   <p className="text-sm text-foreground/80 mt-2 leading-relaxed">{r.comment}</p>
+                  {r.media && r.media.length > 0 && (
+                    <div className="grid grid-cols-4 gap-1.5 mt-3">
+                      {r.media.map((m) => (
+                        <a key={m.id} href={m.url} target="_blank" rel="noreferrer" className="relative aspect-square rounded-md overflow-hidden border border-border bg-muted block">
+                          {m.type === "image" ? (
+                            <img src={m.url} alt="review media" className="w-full h-full object-cover hover:scale-105 transition-transform" loading="lazy" />
+                          ) : (
+                            <>
+                              <video src={m.url} className="w-full h-full object-cover" muted />
+                              <div className="absolute inset-0 grid place-items-center bg-black/30">
+                                <Video className="h-5 w-5 text-white drop-shadow" />
+                              </div>
+                            </>
+                          )}
+                        </a>
+                      ))}
+                    </div>
+                  )}
                 </div>
               ))}
             </div>

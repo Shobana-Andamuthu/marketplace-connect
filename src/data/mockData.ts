@@ -246,16 +246,82 @@ export const users: User[] = [
 export const locations = ["Mumbai", "Bengaluru", "Surat", "Delhi", "Chennai", "Pune", "Ahmedabad", "Hyderabad", "Indore", "Ludhiana", "Jaipur", "Kolkata"];
 
 // ---- Auto-enrich every product with gallery, brand, specs and dummy reviews ----
-const galleryPool = [
-  "photo-1581091226825-a6a2a5aee158",
-  "photo-1565043666747-69f6646db940",
-  "photo-1504917595217-d4dc5ebe6122",
-  "photo-1518770660439-4636190af475",
-  "photo-1519389950473-47ba0277781c",
-  "photo-1581094794329-c8112a89af12",
-  "photo-1567789884554-0b844b597180",
-  "photo-1504148455328-c376907d081c",
-];
+// Curated, category-relevant Unsplash photo IDs so galleries always match the product type.
+export const categoryImagePool: Record<string, string[]> = {
+  industrial: [
+    "photo-1581091226825-a6a2a5aee158", "photo-1565043666747-69f6646db940",
+    "photo-1504917595217-d4dc5ebe6122", "photo-1567789884554-0b844b597180",
+    "photo-1504148455328-c376907d081c", "photo-1581092580497-e0d23cbdf1dc",
+    "photo-1581092918056-0c4c3acd3789", "photo-1565793298595-6a879b1d9492",
+  ],
+  electronics: [
+    "photo-1518770660439-4636190af475", "photo-1519389950473-47ba0277781c",
+    "photo-1509391366360-2e959784a276", "photo-1557804506-669a67965ba0",
+    "photo-1565636192335-e92c1f04ea7c", "photo-1496181133206-80ce9b88a853",
+    "photo-1550009158-9ebf69173e03", "photo-1581092921461-eab10380ed66",
+  ],
+  apparel: [
+    "photo-1558769132-cb1aea458c5e", "photo-1602810318383-e386cc2a3ccf",
+    "photo-1493612276216-ee3925520721", "photo-1610030469983-98e550d6193c",
+    "photo-1542272604-787c3835535d", "photo-1503944583220-79d8926ad5e2",
+    "photo-1521572163474-6864f9cf17ab", "photo-1551232864-3f0890e580d9",
+  ],
+  food: [
+    "photo-1586201375761-83865001e31c", "photo-1615485925873-cc81d3553a82",
+    "photo-1599909533730-8a2d6caa54e1", "photo-1474979266404-7eaacbcd87c5",
+    "photo-1596797038530-2c107229654b", "photo-1542838132-92c53300491e",
+    "photo-1606491956689-2ea866880c84", "photo-1565098772267-60af42b81ef2",
+  ],
+  medical: [
+    "photo-1583912267550-5fbf3e4e2f7d", "photo-1584308666744-24d5c474f2ae",
+    "photo-1584634731339-252c581abfc5", "photo-1584515933487-779824d29309",
+    "photo-1576091160550-2173dba999ef", "photo-1551601651-2a8555f1a136",
+    "photo-1631815589968-fdb09a223b1e", "photo-1579684385127-1ef15d508118",
+  ],
+  agriculture: [
+    "photo-1599933310642-8f07bdea7cef", "photo-1574943320219-553eb213f72d",
+    "photo-1530836369250-ef72a3f5cda8", "photo-1625246333195-78d9c38ad449",
+    "photo-1500595046743-cd271d694d30", "photo-1464226184884-fa280b87c399",
+    "photo-1592982537447-7440770faae9", "photo-1601593768799-76e3a83b0c3a",
+  ],
+  handicraft: [
+    "photo-1528360983277-13d401cdc186", "photo-1452860606245-08befc0ff44b",
+    "photo-1493663284031-b7e3aefcae8e", "photo-1610701596061-2ecf227e85b2",
+    "photo-1606293459339-aa5d34a7b0e1", "photo-1578749556568-bc2c40e68b61",
+    "photo-1606744837616-56c9a5c6a6eb", "photo-1582719471384-894fbb16e074",
+  ],
+  automotive: [
+    "photo-1487754180451-c456f719a1fc", "photo-1486262715619-67b85e0b08d3",
+    "photo-1492144534655-ae79c964c9d7", "photo-1606293459339-aa5d34a7b0e1",
+    "photo-1530046339160-ce3e530c7d2f", "photo-1542362567-b07e54358753",
+    "photo-1503376780353-7e6692767b70", "photo-1568605117036-5fe5e7bab0b7",
+  ],
+  building: [
+    "photo-1503387762-592deb58ef4e", "photo-1581094794329-c8112a89af12",
+    "photo-1541888946425-d81bb19240f5", "photo-1590725140246-20acdee442be",
+    "photo-1504307651254-35680f356dfd", "photo-1517089596392-fb9a9033e05b",
+    "photo-1504917595217-d4dc5ebe6122", "photo-1503387837-b154d5074bd2",
+  ],
+  packaging: [
+    "photo-1607344645866-009c320b63e0", "photo-1607349913338-fca6f7fc42d0",
+    "photo-1530041686259-53c40dffc8c3", "photo-1586528116311-ad8dd3c8310d",
+    "photo-1595246140462-0d2eed1ea24f", "photo-1612966809470-d8b76b2bf4b4",
+    "photo-1573766917563-541a8b39dcfd", "photo-1611784728558-6a7645e72692",
+  ],
+  furniture: [
+    "photo-1555041469-a586c61ea9bc", "photo-1592078615290-033ee584e267",
+    "photo-1567538096630-e0c55bd6374c", "photo-1540574163026-643ea20ade25",
+    "photo-1538688525198-9b88f6f53126", "photo-1493663284031-b7e3aefcae8e",
+    "photo-1524758631624-e2822e304c36", "photo-1598300042247-d088f8ab3a91",
+  ],
+  chemicals: [
+    "photo-1532634922-8fe0b757fb13", "photo-1581094794329-c8112a89af12",
+    "photo-1614935151651-0bea6508db6b", "photo-1582719471384-894fbb16e074",
+    "photo-1603126857599-f6e157fa2fe6", "photo-1628595351029-c2bf17511435",
+    "photo-1554475901-4538ddfbccc2", "photo-1611273426858-450d8e3c9fce",
+  ],
+};
+const galleryPool = categoryImagePool.industrial;
 
 const brandsPool = ["Bharat Industries", "ShaktiPro", "Krishna Mills", "Annapurna", "MediCare", "GoldStar", "Indus Tech", "Maharaja"];
 const reviewerNames = [

@@ -2,11 +2,14 @@
 // 40+ products across 8 categories with realistic Indian B2B pricing & locations.
 
 export type Category = { id: string; name: string; icon: string; image: string; count: number };
+export type Spec = { name: string; value: string };
+export type Review = { id: string; user: string; company?: string; rating: number; date: string; comment: string };
 export type Product = {
   id: string;
   name: string;
   description: string;
   image: string;
+  images?: string[];
   price: number;
   unit: string;
   moq: number;
@@ -17,6 +20,9 @@ export type Product = {
   reviews: number;
   inStock: boolean;
   tags: string[];
+  brand?: string;
+  specs?: Spec[];
+  reviewsList?: Review[];
   badge?: "Bestseller" | "Top Seller" | "New" | "Trending" | "Hot Deal";
 };
 export type Seller = {

@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Bell, Search, ShoppingBag, User as UserIcon, Menu, MessageSquare, LogOut, MapPin, Store, ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { MobileLoginModal } from "@/components/MobileLoginModal";
@@ -7,8 +7,8 @@ import { Input } from "@/components/ui/input";
 import { ImageWithFallback } from "@/components/ImageWithFallback";
 import { useAuth } from "@/context/AuthContext";
 import { useNotifications } from "@/context/NotificationContext";
-import { ProductService } from "@/services/api";
-import type { Product } from "@/data/mockData";
+import { ProductService, CategoryService } from "@/services/api";
+import type { Category, Product } from "@/data/mockData";
 import { NotificationsPanel } from "@/components/NotificationsPanel";
 import { PostRequirementModal } from "@/components/PostRequirementModal";
 import { locations } from "@/data/mockData";

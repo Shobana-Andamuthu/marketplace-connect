@@ -42,6 +42,45 @@ const ProductDetail = () => {
   const [leadOpen, setLeadOpen] = useState(false);
   const [activeImg, setActiveImg] = useState(0);
 
+  // ---- User-submitted reviews with media ----
+  const [userReviews, setUserReviews] = useState<UserReview[]>([]);
+  const [draftRating, setDraftRating] = useState(5);
+  const [draftComment, setDraftComment] = useState("");
+  const [draftMedia, setDraftMedia] = useState<ReviewMedia[]>([]);
+
+  const handleMediaPick = (e: React.ChangeEvent<HTMLInputElement>, type: "image" | "video") => {
+    const files = Array.from(e.target.files || []);
+    const max = type === "image" ? 5 : 2;
+    const next: ReviewMedia[] = [];
+    for (const f of files.slice(0, max)) {
+      next.push({ id: `${Date.now()}-${Math.random()}`, url: URL.createObjectURL(f), type });
+    }
+    setDraftMedia((cur) => [...cur, ...next].slice(0, 6));
+    e.target.value = "";
+  };
+  const removeDraftMedia = (mid: string) => setDraftMedia((cur) => cur.filter((m) => m.id !== mid));
+
+  const submitReview = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!draftComment.trim()) {
+      toast({ title: "Please add a comment", variant: "destructive" });
+      return;
+    }
+    setUserReviews((cur) => [{
+      id: `u-${Date.now()}`,
+      user: "You",
+      company: "Verified Buyer",
+      rating: draftRating,
+      date: new Date().toISOString().slice(0, 10),
+      comment: draftComment.trim(),
+      media: draftMedia,
+    }, ...cur]);
+    setDraftComment("");
+    setDraftRating(5);
+    setDraftMedia([]);
+    toast({ title: "Review posted", description: "Thanks for sharing your feedback!" });
+  };
+
   useEffect(() => {
     if (!id) return;
     setLoading(true);

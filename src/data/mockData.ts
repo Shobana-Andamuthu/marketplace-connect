@@ -446,10 +446,18 @@ const buildReviews = (p: Product): Review[] => {
 };
 
 const buildGallery = (p: Product): string[] => {
-  // Use the product's primary image first, then add 3 from pool seeded by id
-  const start = p.id.charCodeAt(1) % galleryPool.length;
-  const extra = [0, 1, 2, 3].map((k) => `https://images.unsplash.com/${galleryPool[(start + k) % galleryPool.length]}?auto=format&fit=crop&w=900&q=70`);
-  return [p.image, ...extra].slice(0, 5);
+  // Always pull thumbnails from the SAME category as the product so the gallery is relevant.
+  const pool = categoryImagePool[p.categoryId] || galleryPool;
+  const start = p.id.charCodeAt(1) % pool.length;
+  const extra = [0, 1, 2, 3].map((k) => `https://images.unsplash.com/${pool[(start + k) % pool.length]}?auto=format&fit=crop&w=900&q=70`);
+  // Primary image first; dedupe in case extras repeat it
+  const seen = new Set<string>();
+  return [p.image, ...extra].filter((src) => {
+    const key = src.split("?")[0];
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }).slice(0, 5);
 };
 
 products.forEach((p) => {

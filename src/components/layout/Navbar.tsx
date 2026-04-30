@@ -267,6 +267,7 @@ export const Navbar = () => {
           ))}
 
           <div className="ml-auto flex items-center gap-4 text-[13px]">
+            <Link to="/exporters" className="hover:text-primary flex items-center gap-1.5 font-semibold"><Globe2 className="h-4 w-4 text-primary"/> GoMart Export</Link>
             <Link to="/sell-onboarding" className="hover:text-primary flex items-center gap-1.5 font-semibold"><Store className="h-4 w-4 text-accent"/> Sell on GoMart</Link>
             <Link to="/contact" className="hover:text-primary">Help</Link>
           </div>

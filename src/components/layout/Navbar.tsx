@@ -67,7 +67,7 @@ export const Navbar = () => {
   };
 
   const dashboardPath =
-    user?.role === "admin" ? "/admin" : user?.role === "seller" ? "/seller" : "/buyer";
+    user?.role === "admin" ? "/admin" : user?.role === "seller" ? "/seller" : user?.role === "exporter" ? "/exporter" : "/buyer";
 
   return (
     <header className="sticky top-0 z-40 bg-primary text-primary-foreground shadow-md flex flex-col">

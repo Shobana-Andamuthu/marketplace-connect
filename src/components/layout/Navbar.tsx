@@ -134,7 +134,12 @@ export const Navbar = () => {
         </form>
 
         <nav className="hidden xl:flex items-center gap-1 shrink-0 ml-4">
-          <Button variant="ghost" size="sm" asChild className="text-primary-foreground/90 hover:text-white hover:bg-white/10 font-semibold text-[13px]"><Link to="/exporter"><Globe className="w-4 h-4 mr-1" /> Exporter</Link></Button>
+          {(user?.role === "exporter" || user?.role === "admin") && (
+            <Button variant="ghost" size="sm" asChild className="text-primary-foreground/90 hover:text-white hover:bg-white/10 font-semibold text-[13px]">
+              <Link to="/exporter"><Globe className="w-4 h-4 mr-1" /> Exporter</Link>
+            </Button>
+          )}
+          <Button variant="ghost" size="sm" asChild className="text-primary-foreground/90 hover:text-white hover:bg-white/10 font-semibold text-[13px]"><Link to="/exporters"><Globe className="w-4 h-4 mr-1" /> GoMart Export</Link></Button>
           <Button variant="ghost" size="sm" asChild className="text-primary-foreground/90 hover:text-white hover:bg-white/10 font-semibold text-[13px]"><Link to="/sell-onboarding"><Store className="w-4 h-4 mr-1" /> Sell</Link></Button>
         </nav>
 

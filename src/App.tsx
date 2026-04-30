@@ -20,6 +20,7 @@ import NotFound from "./pages/NotFound";
 import SellOnboarding from "./pages/SellOnboarding";
 import About from "./pages/info/About";
 import Exporters from "./pages/Exporters";
+import { ExporterGuard } from "./components/ExporterGuard";
 import Contact from "./pages/info/Contact";
 import Legal from "./pages/info/Legal";
 
@@ -62,8 +63,8 @@ const App = () => (
                 <Route path="/products/:id" element={<ProductDetail />} />
                 <Route path="/sellers/:id" element={<SellerProfile />} />
                 <Route path="/sell" element={<Register />} />
-                <Route path="/exporters" element={<Exporters />} />
-                <Route path="/export" element={<Exporters />} />
+                <Route path="/exporters" element={<ExporterGuard><Exporters /></ExporterGuard>} />
+                <Route path="/export" element={<ExporterGuard><Exporters /></ExporterGuard>} />
                 <Route path="/chat" element={<Chat />} />
                 <Route path="/about" element={<About />} />
                 <Route path="/contact" element={<Contact />} />

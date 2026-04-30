@@ -35,7 +35,6 @@ import AdminProducts from "./pages/dashboards/AdminProducts";
 import AdminCategories from "./pages/dashboards/AdminCategories";
 import AdminLeads from "./pages/dashboards/AdminLeads";
 import AdminReports from "./pages/dashboards/AdminReports";
-import AdminNotifications from "./pages/dashboards/AdminNotifications";
 
 import ExporterOverview from "./pages/dashboards/ExporterOverview";
 import ExporterLeads from "./pages/dashboards/ExporterLeads";
@@ -44,7 +43,6 @@ import ExporterProfile from "./pages/dashboards/ExporterProfile";
 
 import SellerAnalytics from "./pages/dashboards/SellerAnalytics";
 import SellerSettings from "./pages/dashboards/SellerSettings";
-import SellerSubscription from "./pages/dashboards/SellerSubscription";
 
 const queryClient = new QueryClient();
 
@@ -90,7 +88,6 @@ const App = () => (
                 <Route path="/seller/leads" element={<SellerLeads />} />
                 <Route path="/seller/messages" element={<Chat />} />
                 <Route path="/seller/analytics" element={<SellerAnalytics />} />
-                <Route path="/seller/subscription" element={<SellerSubscription />} />
                 <Route path="/seller/profile" element={<SellerSettings />} />
               </Route>
 
@@ -110,7 +107,6 @@ const App = () => (
                 <Route path="/admin/categories" element={<AdminCategories />} />
                 <Route path="/admin/leads" element={<AdminLeads />} />
                 <Route path="/admin/reports" element={<AdminReports />} />
-                <Route path="/admin/notifications" element={<AdminNotifications />} />
               </Route>
 
               {/* Exporter dashboard */}

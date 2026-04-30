@@ -31,7 +31,17 @@ import BuyerInquiries from "./pages/dashboards/BuyerInquiries";
 import AdminOverview from "./pages/dashboards/AdminOverview";
 import AdminUsers from "./pages/dashboards/AdminUsers";
 import AdminProducts from "./pages/dashboards/AdminProducts";
+import AdminCategories from "./pages/dashboards/AdminCategories";
 import AdminLeads from "./pages/dashboards/AdminLeads";
+import AdminReports from "./pages/dashboards/AdminReports";
+
+import ExporterOverview from "./pages/dashboards/ExporterOverview";
+import ExporterLeads from "./pages/dashboards/ExporterLeads";
+import ExporterProducts from "./pages/dashboards/ExporterProducts";
+import ExporterProfile from "./pages/dashboards/ExporterProfile";
+
+import SellerAnalytics from "./pages/dashboards/SellerAnalytics";
+import SellerSettings from "./pages/dashboards/SellerSettings";
 
 const queryClient = new QueryClient();
 
@@ -74,6 +84,8 @@ const App = () => (
                 <Route path="/seller/products" element={<SellerProducts />} />
                 <Route path="/seller/leads" element={<SellerLeads />} />
                 <Route path="/seller/messages" element={<Chat />} />
+                <Route path="/seller/analytics" element={<SellerAnalytics />} />
+                <Route path="/seller/profile" element={<SellerSettings />} />
               </Route>
 
               {/* Buyer dashboard */}
@@ -89,7 +101,17 @@ const App = () => (
                 <Route path="/admin" element={<AdminOverview />} />
                 <Route path="/admin/users" element={<AdminUsers />} />
                 <Route path="/admin/products" element={<AdminProducts />} />
+                <Route path="/admin/categories" element={<AdminCategories />} />
                 <Route path="/admin/leads" element={<AdminLeads />} />
+                <Route path="/admin/reports" element={<AdminReports />} />
+              </Route>
+
+              {/* Exporter dashboard */}
+              <Route element={<DashboardLayout role="exporter" />}>
+                <Route path="/exporter" element={<ExporterOverview />} />
+                <Route path="/exporter/leads" element={<ExporterLeads />} />
+                <Route path="/exporter/products" element={<ExporterProducts />} />
+                <Route path="/exporter/profile" element={<ExporterProfile />} />
               </Route>
 
               <Route path="*" element={<NotFound />} />

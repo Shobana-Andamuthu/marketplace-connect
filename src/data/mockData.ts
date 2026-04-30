@@ -53,7 +53,7 @@ export type User = {
   id: string;
   name: string;
   email: string;
-  role: "buyer" | "seller" | "admin";
+  role: "buyer" | "seller" | "admin" | "exporter";
   company?: string;
 };
 
@@ -241,6 +241,7 @@ export const users: User[] = [
   { id: "u4", name: "Arjun Mehta", email: "arjun@mehta.in", role: "buyer", company: "Mehta Engineering" },
   { id: "u5", name: "Priya Singh", email: "priya@greenfield.com", role: "buyer", company: "Greenfield Farms" },
   { id: "u6", name: "Krishna Patel", email: "krishna@ktextiles.com", role: "seller", company: "Krishna Textiles" },
+  { id: "u7", name: "Demo Exporter", email: "exporter@demo.com", role: "exporter", company: "India Exports Ltd" },
 ];
 
 export const locations = ["Mumbai", "Bengaluru", "Surat", "Delhi", "Chennai", "Pune", "Ahmedabad", "Hyderabad", "Indore", "Ludhiana", "Jaipur", "Kolkata"];

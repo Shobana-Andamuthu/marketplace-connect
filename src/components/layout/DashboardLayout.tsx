@@ -1,6 +1,6 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { Navbar } from "./Navbar";
-import { LayoutDashboard, Package, MessageSquare, Users, ShieldCheck, Heart, FileText, ChevronLeft } from "lucide-react";
+import { LayoutDashboard, Package, MessageSquare, Users, ShieldCheck, Heart, FileText, ChevronLeft, Globe, BarChart, Settings, UserCircle, FolderTree, Bell } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
@@ -9,11 +9,19 @@ import { cn } from "@/lib/utils";
 type Item = { to: string; label: string; icon: any };
 
 const itemsByRole: Record<string, Item[]> = {
+  exporter: [
+    { to: "/exporter", label: "Dashboard", icon: LayoutDashboard },
+    { to: "/exporter/leads", label: "Lead Management", icon: FileText },
+    { to: "/exporter/products", label: "Export Products", icon: Package },
+    { to: "/exporter/profile", label: "Profile & Verification", icon: ShieldCheck },
+  ],
   seller: [
     { to: "/seller", label: "Overview", icon: LayoutDashboard },
     { to: "/seller/products", label: "My Products", icon: Package },
-    { to: "/seller/leads", label: "Leads", icon: FileText },
+    { to: "/seller/leads", label: "Leads / Orders", icon: FileText },
     { to: "/seller/messages", label: "Messages", icon: MessageSquare },
+    { to: "/seller/analytics", label: "Analytics", icon: BarChart },
+    { to: "/seller/profile", label: "Profile Settings", icon: Settings },
   ],
   buyer: [
     { to: "/buyer", label: "Overview", icon: LayoutDashboard },
@@ -22,14 +30,16 @@ const itemsByRole: Record<string, Item[]> = {
     { to: "/buyer/messages", label: "Messages", icon: MessageSquare },
   ],
   admin: [
-    { to: "/admin", label: "Overview", icon: LayoutDashboard },
-    { to: "/admin/users", label: "Users", icon: Users },
-    { to: "/admin/products", label: "Products", icon: Package },
-    { to: "/admin/leads", label: "Leads", icon: ShieldCheck },
+    { to: "/admin", label: "Dashboard", icon: LayoutDashboard },
+    { to: "/admin/users", label: "User Management", icon: Users },
+    { to: "/admin/products", label: "Product Management", icon: Package },
+    { to: "/admin/categories", label: "Categories", icon: FolderTree },
+    { to: "/admin/leads", label: "Leads / Inquiries", icon: ShieldCheck },
+    { to: "/admin/reports", label: "Reports", icon: BarChart },
   ],
 };
 
-export const DashboardLayout = ({ role }: { role: "seller" | "buyer" | "admin" }) => {
+export const DashboardLayout = ({ role }: { role: "seller" | "buyer" | "admin" | "exporter" }) => {
   const items = itemsByRole[role];
   const [collapsed, setCollapsed] = useState(false);
   const { user } = useAuth();

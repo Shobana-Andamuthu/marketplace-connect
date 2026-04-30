@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Bell, Search, ShoppingBag, User as UserIcon, Menu, MessageSquare, LogOut, MapPin, Store, ChevronDown } from "lucide-react";
+import { Bell, Search, ShoppingBag, User as UserIcon, Menu, MessageSquare, LogOut, MapPin, Store, ChevronDown, Globe } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { MobileLoginModal } from "@/components/MobileLoginModal";
 import { Button } from "@/components/ui/button";
@@ -7,14 +7,15 @@ import { Input } from "@/components/ui/input";
 import { ImageWithFallback } from "@/components/ImageWithFallback";
 import { useAuth } from "@/context/AuthContext";
 import { useNotifications } from "@/context/NotificationContext";
-import { ProductService, CategoryService } from "@/services/api";
-import type { Category, Product } from "@/data/mockData";
+import { ProductService } from "@/services/api";
+import type { Product } from "@/data/mockData";
 import { NotificationsPanel } from "@/components/NotificationsPanel";
 import { PostRequirementModal } from "@/components/PostRequirementModal";
 import { locations } from "@/data/mockData";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 export const Navbar = () => {
   const { user, logout } = useAuth();
@@ -29,17 +30,10 @@ export const Navbar = () => {
   const [reqOpen, setReqOpen] = useState(false);
   const [locValue, setLocValue] = useState("All India");
   const [loginRedirect, setLoginRedirect] = useState<string | undefined>(undefined);
-  const [cats, setCats] = useState<Category[]>([]);
-  const [catMenuOpen, setCatMenuOpen] = useState(false);
   const wrapRef = useRef<HTMLFormElement>(null);
-  const catMenuRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => { CategoryService.list().then(setCats); }, []);
-
-  // Close dropdowns on route change
-  useEffect(() => { setCatMenuOpen(false); setOpen(false); }, [loc.pathname, loc.search]);
-
-  const activeCat = new URLSearchParams(loc.search).get("category") || "";
+  // Close search dropdown on route change
+  useEffect(() => { setOpen(false); }, [loc.pathname, loc.search]);
 
   const requireAuth = (redirect: string) => {
     if (user) { nav(redirect); return; }
@@ -58,7 +52,6 @@ export const Navbar = () => {
     const onClick = (e: MouseEvent) => {
       const t = e.target as Node;
       if (wrapRef.current && !wrapRef.current.contains(t)) setOpen(false);
-      if (catMenuRef.current && !catMenuRef.current.contains(t)) setCatMenuOpen(false);
     };
     window.addEventListener("click", onClick);
     return () => window.removeEventListener("click", onClick);
@@ -89,8 +82,8 @@ export const Navbar = () => {
           {/* Location Dropdown */}
           <div className="hidden sm:flex items-center border-r border-border h-11 px-1 shrink-0 relative w-36 hover:bg-muted/50 rounded-l-md cursor-pointer">
             <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <select 
-              value={locValue} 
+            <select
+              value={locValue}
               onChange={e => setLocValue(e.target.value)}
               className="w-full h-full pl-9 pr-8 bg-transparent text-sm font-medium appearance-none outline-none cursor-pointer text-foreground/80"
             >
@@ -141,7 +134,7 @@ export const Navbar = () => {
         </form>
 
         <nav className="hidden xl:flex items-center gap-1 shrink-0 ml-4">
-          <Button variant="ghost" size="sm" asChild className="text-primary-foreground/90 hover:text-white hover:bg-white/10 font-semibold text-[13px]"><Link to="/products"><ShoppingBag className="w-4 h-4 mr-1" /> Buy</Link></Button>
+          <Button variant="ghost" size="sm" asChild className="text-primary-foreground/90 hover:text-white hover:bg-white/10 font-semibold text-[13px]"><Link to="/exporter"><Globe className="w-4 h-4 mr-1" /> Exporter</Link></Button>
           <Button variant="ghost" size="sm" asChild className="text-primary-foreground/90 hover:text-white hover:bg-white/10 font-semibold text-[13px]"><Link to="/sell-onboarding"><Store className="w-4 h-4 mr-1" /> Sell</Link></Button>
         </nav>
 
@@ -151,14 +144,21 @@ export const Navbar = () => {
             Post Requirement
           </Button>
 
-          <Button variant="ghost" size="icon" className="relative hover:bg-white/10 text-white" onClick={() => setNotifOpen(true)} aria-label="Notifications">
-            <Bell className="h-5 w-5" />
-            {unread > 0 && (
-              <span className="absolute top-1 right-1 min-w-4 h-4 px-1 grid place-items-center rounded-full bg-accent text-accent-foreground text-[10px] font-bold animate-pulse-glow">
-                {unread}
-              </span>
-            )}
-          </Button>
+          <Popover open={notifOpen} onOpenChange={setNotifOpen}>
+            <PopoverTrigger asChild>
+              <Button variant="ghost" size="icon" className="relative hover:bg-white/10 text-white" aria-label="Notifications">
+                <Bell className="h-5 w-5" />
+                {unread > 0 && (
+                  <span className="absolute top-1 right-1 min-w-4 h-4 px-1 grid place-items-center rounded-full bg-accent text-accent-foreground text-[10px] font-bold animate-pulse-glow">
+                    {unread}
+                  </span>
+                )}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent align="end" className="w-[340px] p-0 border-none bg-transparent shadow-none" sideOffset={12}>
+              <NotificationsPanel onClose={() => setNotifOpen(false)} />
+            </PopoverContent>
+          </Popover>
           <Button variant="ghost" size="icon" aria-label="Messages" onClick={() => requireAuth("/chat")}>
             <MessageSquare className="h-5 w-5" />
           </Button>
@@ -214,66 +214,8 @@ export const Navbar = () => {
           <Button variant="ghost" size="icon" className="md:hidden hover:bg-white/10 text-white" aria-label="Menu"><Menu className="h-6 w-6" /></Button>
         </div>
       </div>
-      
-      {/* Secondary Header — Dynamic categories */}
-      <div className="hidden md:block bg-background text-foreground border-b shadow-sm w-full relative">
-        <div className="container-page flex items-center h-11 gap-1 text-sm font-medium">
-          {/* All Categories trigger */}
-          <div ref={catMenuRef} className="relative">
-            <button
-              onClick={() => setCatMenuOpen((v) => !v)}
-              className={`h-11 px-3 flex items-center gap-1.5 font-bold border-b-2 transition-colors ${catMenuOpen ? "border-accent text-accent" : "border-transparent hover:text-accent"}`}
-            >
-              <Menu className="h-4 w-4" /> All Categories <ChevronDown className={`h-3.5 w-3.5 transition-transform ${catMenuOpen ? "rotate-180" : ""}`} />
-            </button>
 
-            {catMenuOpen && (
-              <div className="absolute left-0 top-full z-50 w-[720px] max-w-[92vw] bg-card border border-border shadow-2xl rounded-b-lg p-4 animate-fade-in">
-                <div className="grid grid-cols-3 gap-2">
-                  {cats.map((c) => (
-                    <Link
-                      key={c.id}
-                      to={`/products?category=${c.id}`}
-                      onClick={() => setCatMenuOpen(false)}
-                      className={`flex items-center gap-3 p-2 rounded hover:bg-muted transition-colors group ${activeCat === c.id ? "bg-accent/10" : ""}`}
-                    >
-                      <ImageWithFallback src={c.image} alt={c.name} seed={`cat-${c.id}`} category={c.id} className="w-10 h-10 rounded object-cover shrink-0" />
-                      <div className="min-w-0">
-                        <div className={`text-[13px] font-semibold truncate group-hover:text-primary ${activeCat === c.id ? "text-primary" : ""}`}>{c.name}</div>
-                        <div className="text-[11px] text-muted-foreground">{c.count.toLocaleString()} products</div>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-                <div className="mt-3 pt-3 border-t flex items-center justify-between text-xs">
-                  <span className="text-muted-foreground">Browse {cats.length}+ industries on GoMart</span>
-                  <Link to="/products" onClick={() => setCatMenuOpen(false)} className="text-primary font-bold hover:underline">View all products →</Link>
-                </div>
-              </div>
-            )}
-          </div>
-
-          <div className="w-px h-4 bg-border mx-2"></div>
-
-          {/* Featured category quick links — driven by data */}
-          {cats.slice(0, 5).map((c) => (
-            <Link
-              key={c.id}
-              to={`/products?category=${c.id}`}
-              className={`px-2.5 h-11 flex items-center border-b-2 transition-colors text-[13px] ${activeCat === c.id ? "border-accent text-accent font-bold" : "border-transparent hover:text-accent text-foreground/80"}`}
-            >
-              {c.name}
-            </Link>
-          ))}
-
-          <div className="ml-auto flex items-center gap-4 text-[13px]">
-            <Link to="/sell-onboarding" className="hover:text-primary flex items-center gap-1.5 font-semibold"><Store className="h-4 w-4 text-accent"/> Sell on GoMart</Link>
-            <Link to="/contact" className="hover:text-primary">Help</Link>
-          </div>
-        </div>
-      </div>
-
-      <NotificationsPanel open={notifOpen} onClose={() => setNotifOpen(false)} />
+      {/* NotificationsPanel is now managed inside Popover above */}
       <PostRequirementModal open={reqOpen} onClose={() => setReqOpen(false)} />
       <MobileLoginModal
         open={loginOpen}

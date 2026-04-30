@@ -1,6 +1,6 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { Navbar } from "./Navbar";
-import { LayoutDashboard, Package, MessageSquare, Users, ShieldCheck, Heart, FileText, ChevronLeft, Globe, BarChart, Settings, UserCircle, FolderTree, Bell } from "lucide-react";
+import { LayoutDashboard, Package, MessageSquare, Users, ShieldCheck, Heart, FileText, ChevronLeft, Globe, BarChart, Settings, UserCircle, FolderTree, Bell, Crown } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
@@ -21,6 +21,7 @@ const itemsByRole: Record<string, Item[]> = {
     { to: "/seller/leads", label: "Leads / Orders", icon: FileText },
     { to: "/seller/messages", label: "Messages", icon: MessageSquare },
     { to: "/seller/analytics", label: "Analytics", icon: BarChart },
+    { to: "/seller/subscription", label: "Subscription", icon: Crown },
     { to: "/seller/profile", label: "Profile Settings", icon: Settings },
   ],
   buyer: [
@@ -36,6 +37,7 @@ const itemsByRole: Record<string, Item[]> = {
     { to: "/admin/categories", label: "Categories", icon: FolderTree },
     { to: "/admin/leads", label: "Leads / Inquiries", icon: ShieldCheck },
     { to: "/admin/reports", label: "Reports", icon: BarChart },
+    { to: "/admin/notifications", label: "Notifications", icon: Bell },
   ],
 };
 

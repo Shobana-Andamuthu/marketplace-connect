@@ -30,6 +30,7 @@ export const Footer = () => (
           <li><Link to="/products" className="hover:text-sidebar-primary">All Products</Link></li>
           <li><Link to="/products" className="hover:text-sidebar-primary">Categories</Link></li>
           <li><Link to="/sell" className="hover:text-sidebar-primary">Become a Seller</Link></li>
+          <li><Link to="/exporters" className="hover:text-sidebar-primary">GoMart Export</Link></li>
           <li><Link to="/help" className="hover:text-sidebar-primary">Post Requirement</Link></li>
         </ul>
       </div>

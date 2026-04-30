@@ -1,5 +1,9 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
+<<<<<<< HEAD
 import { Bell, Search, ShoppingBag, User as UserIcon, Menu, MessageSquare, LogOut, MapPin, Store, ChevronDown, Globe } from "lucide-react";
+=======
+import { Bell, Search, ShoppingBag, User as UserIcon, Menu, MessageSquare, LogOut, MapPin, Store, ChevronDown, Globe2 } from "lucide-react";
+>>>>>>> f0d3f9926d5d1d7efdf3da15f819e1bafa2b9e91
 import { useEffect, useRef, useState } from "react";
 import { MobileLoginModal } from "@/components/MobileLoginModal";
 import { Button } from "@/components/ui/button";
@@ -215,7 +219,58 @@ export const Navbar = () => {
         </div>
       </div>
 
+<<<<<<< HEAD
       {/* NotificationsPanel is now managed inside Popover above */}
+=======
+            {catMenuOpen && (
+              <div className="absolute left-0 top-full z-50 w-[720px] max-w-[92vw] bg-card border border-border shadow-2xl rounded-b-lg p-4 animate-fade-in">
+                <div className="grid grid-cols-3 gap-2">
+                  {cats.map((c) => (
+                    <Link
+                      key={c.id}
+                      to={`/products?category=${c.id}`}
+                      onClick={() => setCatMenuOpen(false)}
+                      className={`flex items-center gap-3 p-2 rounded hover:bg-muted transition-colors group ${activeCat === c.id ? "bg-accent/10" : ""}`}
+                    >
+                      <ImageWithFallback src={c.image} alt={c.name} seed={`cat-${c.id}`} category={c.id} className="w-10 h-10 rounded object-cover shrink-0" />
+                      <div className="min-w-0">
+                        <div className={`text-[13px] font-semibold truncate group-hover:text-primary ${activeCat === c.id ? "text-primary" : ""}`}>{c.name}</div>
+                        <div className="text-[11px] text-muted-foreground">{c.count.toLocaleString()} products</div>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+                <div className="mt-3 pt-3 border-t flex items-center justify-between text-xs">
+                  <span className="text-muted-foreground">Browse {cats.length}+ industries on GoMart</span>
+                  <Link to="/products" onClick={() => setCatMenuOpen(false)} className="text-primary font-bold hover:underline">View all products →</Link>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="w-px h-4 bg-border mx-2"></div>
+
+          {/* Featured category quick links — driven by data */}
+          {cats.slice(0, 5).map((c) => (
+            <Link
+              key={c.id}
+              to={`/products?category=${c.id}`}
+              className={`px-2.5 h-11 flex items-center border-b-2 transition-colors text-[13px] ${activeCat === c.id ? "border-accent text-accent font-bold" : "border-transparent hover:text-accent text-foreground/80"}`}
+            >
+              {c.name}
+            </Link>
+          ))}
+
+          <div className="ml-auto flex items-center gap-4 text-[13px]">
+            <Link to="/exporters" className="hover:text-primary flex items-center gap-1.5 font-semibold"><Globe2 className="h-4 w-4 text-primary"/> GoMart Export</Link>
+            <Link to="/sell-onboarding" className="hover:text-primary flex items-center gap-1.5 font-semibold"><Store className="h-4 w-4 text-accent"/> Sell on GoMart</Link>
+            <Link to="/contact" className="hover:text-primary">Help</Link>
+          </div>
+        </div>
+      </div>
+
+      <NotificationsPanel open={notifOpen} onClose={() => setNotifOpen(false)} />
+>>>>>>> f0d3f9926d5d1d7efdf3da15f819e1bafa2b9e91
       <PostRequirementModal open={reqOpen} onClose={() => setReqOpen(false)} />
       <MobileLoginModal
         open={loginOpen}

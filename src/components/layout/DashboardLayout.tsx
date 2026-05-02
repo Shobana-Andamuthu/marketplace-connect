@@ -61,40 +61,7 @@ export const DashboardLayout = ({ role }: { role: "seller" | "buyer" | "admin" |
     );
   }
 
-  // Role guard: exporter dashboard is restricted to exporter & admin only.
-  // Other dashboards: enforce role match (admins can access all).
-  const allowed =
-    user.role === "admin" ||
-    user.role === role ||
-    (role === "exporter" && user.role === "exporter");
-
-  if (!allowed) {
-    return (
-      <div className="min-h-screen flex flex-col">
-        <Navbar />
-        <div className="flex-1 grid place-items-center p-8">
-          <div className="max-w-md text-center bg-card border rounded-lg p-8 shadow-md">
-            <div className="w-12 h-12 rounded-full bg-destructive/10 text-destructive grid place-items-center mx-auto mb-3">
-              <ShieldCheck className="h-6 w-6" />
-            </div>
-            <h2 className="text-xl font-semibold mb-2">Access Restricted</h2>
-            <p className="text-muted-foreground mb-1 text-sm">
-              The <span className="capitalize font-semibold">{role}</span> dashboard is only available to authorized {role} accounts.
-            </p>
-            <p className="text-xs text-muted-foreground mb-4">
-              You are signed in as <span className="capitalize font-semibold">{user.role}</span>.
-            </p>
-            <div className="flex gap-2 justify-center">
-              <Button variant="outline" onClick={() => nav("/")}>Back to Home</Button>
-              <Button onClick={() => nav(user.role === "seller" ? "/seller" : user.role === "admin" ? "/admin" : "/buyer")} className="bg-accent text-accent-foreground hover:bg-accent/90">
-                Go to My Dashboard
-              </Button>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  // Frontend-only: any signed-in user can access dashboards.
 
 
   return (

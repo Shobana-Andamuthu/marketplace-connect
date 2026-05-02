@@ -27,7 +27,13 @@ const Login = () => {
     try {
       const u = await loginWithMobile(mobile, "buyer");
       toast({ title: `Welcome, ${u.name}!` });
-      nav("/buyer");
+      // Buyers go to home page, others to their dashboard
+      const dest =
+        u.role === "seller" ? "/seller" :
+        u.role === "admin" ? "/admin" :
+        u.role === "exporter" ? "/exporter" :
+        "/";
+      nav(dest);
     } finally {
       setBusy(false);
     }

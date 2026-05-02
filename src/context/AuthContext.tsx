@@ -11,7 +11,7 @@ type AuthCtx = {
 
 // Persist context across HMR reloads to avoid "useAuth must be used inside AuthProvider"
 const globalKey = "__gomart_auth_ctx__";
-const Ctx: React.Context<AuthCtx | undefined> =
+const Ctx: Context<AuthCtx | undefined> =
   (globalThis as any)[globalKey] ||
   ((globalThis as any)[globalKey] = createContext<AuthCtx | undefined>(undefined));
 const STORAGE = "gomart.auth.user";

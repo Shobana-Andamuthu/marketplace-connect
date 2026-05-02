@@ -1,33 +1,33 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { User } from "@/data/mockData";
-import { users } from "@/data/mockData";
 
 type AuthCtx = {
   user: User | null;
-  login: (email: string, _password: string, role?: User["role"]) => Promise<User>;
-  register: (data: { name: string; email: string; role: User["role"]; company?: string }) => Promise<User>;
+  /** Frontend-only login. Persists to localStorage. */
+  loginWithMobile: (mobile: string, role?: User["role"]) => Promise<User>;
+  register: (data: { name: string; mobile?: string; email?: string; role: User["role"]; company?: string }) => Promise<User>;
   logout: () => void;
 };
 
 const Ctx = createContext<AuthCtx | undefined>(undefined);
-const STORAGE = "b2b.auth.user";
+const STORAGE = "gomart.auth.user";
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
 
   useEffect(() => {
-    const raw = localStorage.getItem(STORAGE);
-    if (raw) setUser(JSON.parse(raw));
+    try {
+      const raw = localStorage.getItem(STORAGE);
+      if (raw) setUser(JSON.parse(raw));
+    } catch { /* ignore */ }
   }, []);
 
-  const login: AuthCtx["login"] = async (email, _password, role) => {
-    // Demo: match by email if available, otherwise create one with chosen role.
-    const found = users.find((u) => u.email === email);
-    const u: User = found || {
-      id: `u${Date.now()}`,
-      name: email.split("@")[0],
-      email,
-      role: role || "buyer",
+  const loginWithMobile: AuthCtx["loginWithMobile"] = async (mobile, role = "buyer") => {
+    const u: User = {
+      id: `u_${mobile}`,
+      name: `User ${mobile.slice(-4)}`,
+      email: `${mobile}@gomart.in`,
+      role,
     };
     localStorage.setItem(STORAGE, JSON.stringify(u));
     setUser(u);
@@ -35,7 +35,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const register: AuthCtx["register"] = async (data) => {
-    const u: User = { id: `u${Date.now()}`, ...data };
+    const u: User = {
+      id: `u_${Date.now()}`,
+      name: data.name,
+      email: data.email || `${data.mobile || Date.now()}@gomart.in`,
+      role: data.role,
+      company: data.company,
+    };
     localStorage.setItem(STORAGE, JSON.stringify(u));
     setUser(u);
     return u;
@@ -46,7 +52,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setUser(null);
   };
 
-  const value = useMemo(() => ({ user, login, register, logout }), [user]);
+  const value = useMemo(() => ({ user, loginWithMobile, register, logout }), [user]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 };
 

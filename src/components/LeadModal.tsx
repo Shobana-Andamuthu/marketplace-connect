@@ -34,6 +34,17 @@ export const LeadModal = ({ product, open, onClose }: { product: Product | null;
     }
   }, [product?.id]);
 
+  // Auth gate: if not logged in, show login modal instead of inquiry form
+  if (product && !user) {
+    return (
+      <MobileLoginModal
+        open={open}
+        onClose={onClose}
+        title="Sign in to contact seller"
+        description="Enter your mobile number to send an inquiry"
+      />
+    );
+  }
   if (!product) return null;
   const seller = sellers.find((s) => s.id === product.sellerId);
 

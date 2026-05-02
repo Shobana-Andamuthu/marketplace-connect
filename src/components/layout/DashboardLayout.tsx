@@ -1,4 +1,4 @@
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { Navigate, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { Navbar } from "./Navbar";
 import { LayoutDashboard, Package, MessageSquare, Users, ShieldCheck, Heart, FileText, ChevronLeft, Globe, BarChart, Settings, UserCircle, FolderTree, Bell } from "lucide-react";
 import { useState } from "react";
@@ -61,7 +61,10 @@ export const DashboardLayout = ({ role }: { role: "seller" | "buyer" | "admin" |
     );
   }
 
-  // Frontend-only: any signed-in user can access dashboards.
+  // Role-based protection: only matching role (or admin) can access.
+  if (user.role !== role && user.role !== "admin") {
+    return <Navigate to="/" replace />;
+  }
 
 
   return (

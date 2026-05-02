@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useState, type Context, type ReactNode } from "react";
 import type { User } from "@/data/mockData";
 
 type AuthCtx = {
@@ -9,7 +9,11 @@ type AuthCtx = {
   logout: () => void;
 };
 
-const Ctx = createContext<AuthCtx | undefined>(undefined);
+// Persist context across HMR reloads to avoid "useAuth must be used inside AuthProvider"
+const globalKey = "__gomart_auth_ctx__";
+const Ctx: Context<AuthCtx | undefined> =
+  (globalThis as any)[globalKey] ||
+  ((globalThis as any)[globalKey] = createContext<AuthCtx | undefined>(undefined));
 const STORAGE = "gomart.auth.user";
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {

@@ -101,7 +101,7 @@ export const MobileLoginModal = ({
               {busy ? "Please wait…" : "Continue"}
             </Button>
             <p className="text-xs text-center text-muted-foreground">
-              By continuing, you agree to GoMart's Terms &amp; Privacy Policy.
+              By continuing, you agree to GoMart's Terms &amp; Privacy Policy
             </p>
           </form>
         </div>

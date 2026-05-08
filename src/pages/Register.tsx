@@ -28,7 +28,8 @@ const Register = () => {
     try {
       const u = await register(form);
       toast({ title: `Welcome, ${u.name}!`, description: "Your account is ready." });
-      nav(u.role === "seller" ? "/seller" : "/buyer");
+      // Buyers land on home page; sellers go to their dashboard
+      nav(u.role === "seller" ? "/seller" : "/");
     } finally {
       setBusy(false);
     }
